@@ -1,7 +1,9 @@
-![header](https://capsule-render.vercel.app/api?type=waving&color=0:6366F1,100:22D3EE&height=180&section=header&text=Hub%20Pessoal&fontSize=48&fontColor=ffffff&animation=fadeIn)
+<p align="center">
+  <img src=".github/assets/readme-header.png" alt="Personal Hub" width="100%" />
+</p>
 
 <p align="center">
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=18&pause=1000&color=6366F1&center=true&vCenter=true&width=560&lines=Next.js+16+%2B+React+19;Notas+em+markdown%2C+sincronizadas+com+git;Interface+RetroUI+sobre+Base+UI" alt="typing banner" />
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=18&pause=1000&color=FFC71F&center=true&vCenter=true&width=560&lines=Next.js+16+%2B+React+19;Notas+em+markdown%2C+sincronizadas+com+git;Interface+RetroUI+sobre+Base+UI" alt="typing banner" />
 </p>
 
 <p align="center">
