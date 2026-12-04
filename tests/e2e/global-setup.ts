@@ -39,7 +39,7 @@ export default function globalSetup() {
 				'-v',
 				'ON_ERROR_STOP=1',
 				'-c',
-				'TRUNCATE TABLE "SyncCommitFiles", "SyncCommits", "Notes", "NoteFolders" RESTART IDENTITY CASCADE',
+				'TRUNCATE TABLE "Notes", "NoteFolders" RESTART IDENTITY CASCADE',
 			],
 			{ stdio: 'pipe' },
 		);
