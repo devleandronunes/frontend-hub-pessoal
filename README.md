@@ -103,7 +103,7 @@ E2E_USERNAME=<usuário-seed> E2E_PASSWORD=<senha-seed> npm run test:e2e
 
 ### Limpeza do banco de desenvolvimento
 
-Antes de cada execução, os testes **apagam as notas, pastas e o histórico de sync do banco de desenvolvimento** (`TRUNCATE` pelo `docker exec`; o usuário e as migrations ficam). O banco de desenvolvimento é descartável: o que precisar guardar deve ficar no banco de produção.
+Antes de cada execução, os testes **apagam as notas e pastas do banco de desenvolvimento** (`TRUNCATE` pelo `docker exec`; o usuário, o histórico de sync e as migrations ficam, porque o sync compara com o último commit registrado nele). O banco de desenvolvimento é descartável: o que precisar guardar deve ficar no banco de produção.
 
 A limpeza só roda quando a API do frontend é local e o banco termina em `_dev`. Para pular a limpeza (por exemplo, para reexecutar um teste em cima dos dados que ele deixou):
 
