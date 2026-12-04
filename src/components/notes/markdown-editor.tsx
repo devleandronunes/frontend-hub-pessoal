@@ -8,6 +8,7 @@ import { Markdown } from '@tiptap/markdown';
 import { EditorContent, useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import { useEffect, useRef } from 'react';
+import { restorePlainSymbols } from '@/lib/markdown-compat';
 
 const HubShortcuts = Extension.create({
 	name: 'hubShortcuts',
@@ -53,7 +54,8 @@ export function MarkdownEditor({
 				'aria-multiline': 'true',
 			},
 		},
-		onUpdate: ({ editor: current }) => onChangeRef.current(current.getMarkdown()),
+		onUpdate: ({ editor: current }) =>
+			onChangeRef.current(restorePlainSymbols(current.getMarkdown())),
 	});
 
 	return <EditorContent editor={editor} className='h-full' />;
