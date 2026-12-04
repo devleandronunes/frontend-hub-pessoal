@@ -3,9 +3,10 @@
 import { ChevronDownIcon, CopyIcon, DownloadIcon, PinIcon } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useParams, useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { MarkdownEditorGuard } from '@/components/notes/markdown-editor-guard';
 import { MarkdownPre } from '@/components/notes/markdown-pre';
 import { useNotesTree } from '@/components/notes/notes-context';
 import { useSync } from '@/components/notes/sync-context';
@@ -24,6 +25,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { useMarkdownKeys } from '@/hooks/use-markdown-keys';
 import { usePersistentState } from '@/hooks/use-persistent-state';
 import { getErrorMessage } from '@/lib/error-message';
+import { flushSave, scheduleSave } from '@/lib/note-saves';
 import {
 	duplicateNote,
 	exportNote,
@@ -68,16 +70,20 @@ function NoteEditor({ id }: { id: string }) {
 	);
 	const [content, setContent] = useState('');
 	const [saveStatus, setSaveStatus] = useState<SaveStatus>('idle');
-	const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
 	useEffect(() => {
-		getNote(id)
+		flushSave(id)
+			.then(() => getNote(id))
 			.then((data) => {
 				setNote(data);
 				setContent(data.content);
 			})
 			.catch((error) => showError(getErrorMessage(error, "Couldn't open the note.")))
 			.finally(() => setLoading(false));
+
+		return () => {
+			void flushSave(id);
+		};
 	}, [id, showError]);
 
 	function handleContentChange(value: string) {
@@ -85,15 +91,11 @@ function NoteEditor({ id }: { id: string }) {
 		setContent(value);
 		setSaveStatus('saving');
 
-		if (debounceRef.current) {
-			clearTimeout(debounceRef.current);
+		if (!note) {
+			return;
 		}
 
-		debounceRef.current = setTimeout(async () => {
-			if (!note) {
-				return;
-			}
-
+		const save = async () => {
 			try {
 				const updated = await updateNote(note.id, note.title, value, note.tags);
 				setNote(updated);
@@ -108,7 +110,9 @@ function NoteEditor({ id }: { id: string }) {
 					),
 				);
 			}
-		}, 800);
+		};
+
+		scheduleSave(id, save, 800);
 	}
 
 	async function handleTogglePin() {
@@ -162,6 +166,17 @@ function NoteEditor({ id }: { id: string }) {
 	if (!note) {
 		return <div className='p-6 text-muted-foreground text-sm'>Note not found.</div>;
 	}
+
+	const textEditor = (
+		<Textarea
+			value={content}
+			onChange={(e) => handleContentChange(e.target.value)}
+			onKeyDown={markdownKeys.onKeyDown}
+			onBlur={markdownKeys.onBlur}
+			className='min-h-full font-mono'
+			placeholder='Write markdown...'
+		/>
+	);
 
 	return (
 		<div className='flex h-full flex-col'>
@@ -274,16 +289,13 @@ function NoteEditor({ id }: { id: string }) {
 
 			<div className='flex-1 overflow-y-auto p-6'>
 				{mode === 'editor' && editorKind === 'markdown' ? (
-					<MarkdownEditor value={content} onChange={handleContentChange} />
-				) : mode === 'editor' ? (
-					<Textarea
+					<MarkdownEditorGuard
 						value={content}
-						onChange={(e) => handleContentChange(e.target.value)}
-						onKeyDown={markdownKeys.onKeyDown}
-						onBlur={markdownKeys.onBlur}
-						className='min-h-full font-mono'
-						placeholder='Write markdown...'
+						editor={<MarkdownEditor value={content} onChange={handleContentChange} />}
+						fallback={textEditor}
 					/>
+				) : mode === 'editor' ? (
+					textEditor
 				) : (
 					<div className='prose max-w-none'>
 						<ReactMarkdown
