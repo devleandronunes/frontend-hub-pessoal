@@ -324,3 +324,21 @@ test('groups tabs, collapses the group and keeps it (revealed by the active note
 	await expect(renamed).toHaveCount(0);
 	expect(await tabTitles(page)).toEqual([first, second]);
 });
+
+test('creates a note inside a group from the group editor', async ({ page }) => {
+	const first = uniqueTitle('Aba grupo C');
+	const created = uniqueTitle('Nota no grupo');
+	await createNote(page, first);
+
+	await tab(page, first).click({ button: 'right' });
+	await page.getByRole('menuitem', { name: 'Add to new group' }).click();
+	await tabBar(page).getByRole('button', { name: 'Group', exact: true }).click({ button: 'right' });
+	await page.getByRole('button', { name: 'New note in group' }).click();
+	await page.getByLabel('New note name').fill(created);
+	await page.keyboard.press('Enter');
+
+	await expect(tab(page, created)).toHaveAttribute('aria-current', 'page');
+	expect(await tabTitles(page)).toEqual([first, created]);
+	await tabBar(page).getByRole('button', { name: 'Group', exact: true }).click();
+	expect(await tabTitles(page)).toEqual([]);
+});

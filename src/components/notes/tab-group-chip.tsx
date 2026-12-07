@@ -1,21 +1,56 @@
 'use client';
 
-import { CheckIcon, ChevronRightIcon, SplitIcon, Trash2Icon } from 'lucide-react';
+import { CheckIcon, ChevronRightIcon, PlusIcon, SplitIcon, Trash2Icon } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
+import { useNotesTree } from '@/components/notes/notes-context';
+import { useSync } from '@/components/notes/sync-context';
 import { TAB_GROUP_COLORS, tabGroupColor } from '@/components/notes/tab-group-colors';
 import { type TabGroup, useNoteTabs } from '@/components/notes/tabs-context';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent } from '@/components/ui/popover';
+import { getErrorMessage } from '@/lib/error-message';
 import { cn } from '@/lib/utils';
+import { createNote } from '@/services/notes-service';
 
 const actionClassName =
 	'flex items-center gap-2 rounded px-2 py-1.5 text-left text-sm hover:bg-accent [&_svg]:size-4 [&_svg]:shrink-0';
 
 export function TabGroupChip({ group, count }: { group: TabGroup; count: number }) {
-	const { toggleGroup, updateGroup, ungroup, closeGroup } = useNoteTabs();
+	const { toggleGroup, updateGroup, ungroup, closeGroup, pinTab, addToGroup } = useNoteTabs();
+	const { refreshTree, showError } = useNotesTree();
+	const { refreshStatus } = useSync();
+	const router = useRouter();
 	const [editing, setEditing] = useState(false);
+	const [naming, setNaming] = useState(false);
 	const anchorRef = useRef<HTMLDivElement | null>(null);
 	const color = tabGroupColor(group.color);
+
+	function closeEditor(open: boolean) {
+		setEditing(open);
+		if (!open) {
+			setNaming(false);
+		}
+	}
+
+	async function createNoteInGroup(name: string) {
+		const title = name.trim();
+		closeEditor(false);
+		if (!title) {
+			return;
+		}
+
+		try {
+			const note = await createNote(title, null);
+			await refreshTree();
+			pinTab(note.id);
+			addToGroup(note.id, group.id);
+			void refreshStatus();
+			router.push(`/notes/${note.id}`);
+		} catch (error) {
+			showError(getErrorMessage(error, "Couldn't create the note."));
+		}
+	}
 
 	return (
 		<div
@@ -44,7 +79,7 @@ export function TabGroupChip({ group, count }: { group: TabGroup; count: number 
 				)}
 			</button>
 
-			<Popover open={editing} onOpenChange={setEditing}>
+			<Popover open={editing} onOpenChange={closeEditor}>
 				<PopoverContent anchor={anchorRef}>
 					<div className='flex flex-col gap-3'>
 						<Input
@@ -81,6 +116,22 @@ export function TabGroupChip({ group, count }: { group: TabGroup; count: number 
 						</fieldset>
 
 						<div className='flex flex-col'>
+							{naming ? (
+								<Input
+									aria-label='New note name'
+									placeholder='Note name'
+									autoFocus
+									onKeyDown={(event) => {
+										if (event.key === 'Enter') {
+											void createNoteInGroup(event.currentTarget.value);
+										}
+									}}
+								/>
+							) : (
+								<button type='button' className={actionClassName} onClick={() => setNaming(true)}>
+									<PlusIcon /> New note in group
+								</button>
+							)}
 							<button
 								type='button'
 								className={actionClassName}
