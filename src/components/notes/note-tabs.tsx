@@ -18,19 +18,24 @@ import {
 } from '@dnd-kit/sortable';
 import { FileTextIcon, XIcon } from 'lucide-react';
 import Link from 'next/link';
-import { useCallback, useEffect, useRef } from 'react';
+import { Fragment, useCallback, useEffect, useRef } from 'react';
+import { TabGroupChip } from '@/components/notes/tab-group-chip';
+import { tabGroupColor } from '@/components/notes/tab-group-colors';
 import { type NoteTab, useNoteTabs } from '@/components/notes/tabs-context';
 import {
 	ContextMenu,
 	ContextMenuContent,
 	ContextMenuItem,
 	ContextMenuSeparator,
+	ContextMenuSub,
+	ContextMenuSubContent,
+	ContextMenuSubTrigger,
 	ContextMenuTrigger,
 } from '@/components/ui/context-menu';
 import { cn } from '@/lib/utils';
 
 export function NoteTabs() {
-	const { tabs, moveTab } = useNoteTabs();
+	const { tabs, groups, moveTab } = useNoteTabs();
 
 	const sensors = useSensors(
 		useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
@@ -51,16 +56,36 @@ export function NoteTabs() {
 		}
 	}
 
+	// Tabs of a collapsed group are hidden; the group shows only its chip.
+	const visibleTabs = tabs.filter(
+		(tab) => !groups.find((group) => group.id === tab.groupId)?.collapsed,
+	);
+
 	return (
 		<DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-			<SortableContext items={tabs.map((tab) => tab.id)} strategy={horizontalListSortingStrategy}>
+			<SortableContext
+				items={visibleTabs.map((tab) => tab.id)}
+				strategy={horizontalListSortingStrategy}
+			>
 				<nav
 					aria-label='Open notes'
 					className='flex shrink-0 overflow-x-auto border-border border-b-2'
 				>
-					{tabs.map((tab) => (
-						<TabItem key={tab.id} tab={tab} />
-					))}
+					{tabs.map((tab, index) => {
+						const group = groups.find((candidate) => candidate.id === tab.groupId);
+						const startsGroup = group && tabs[index - 1]?.groupId !== group.id;
+						return (
+							<Fragment key={tab.id}>
+								{group && startsGroup && (
+									<TabGroupChip
+										group={group}
+										count={tabs.filter((other) => other.groupId === group.id).length}
+									/>
+								)}
+								{!group?.collapsed && <TabItem tab={tab} />}
+							</Fragment>
+						);
+					})}
 				</nav>
 			</SortableContext>
 		</DndContext>
@@ -68,7 +93,19 @@ export function NoteTabs() {
 }
 
 function TabItem({ tab }: { tab: NoteTab }) {
-	const { tabs, activeId, titleOf, pinTab, closeTab, closeOthers, closeAll } = useNoteTabs();
+	const {
+		tabs,
+		groups,
+		activeId,
+		titleOf,
+		pinTab,
+		closeTab,
+		closeOthers,
+		closeAll,
+		groupTab,
+		addToGroup,
+		removeFromGroup,
+	} = useNoteTabs();
 	const {
 		attributes,
 		listeners,
@@ -91,6 +128,8 @@ function TabItem({ tab }: { tab: NoteTab }) {
 	);
 	const isActive = tab.id === activeId;
 	const title = titleOf(tab.id);
+	const group = groups.find((candidate) => candidate.id === tab.groupId);
+	const otherGroups = groups.filter((candidate) => candidate.id !== tab.groupId);
 
 	useEffect(() => {
 		if (isActive) {
@@ -109,7 +148,8 @@ function TabItem({ tab }: { tab: NoteTab }) {
 							transition,
 						}}
 						className={cn(
-							'group flex w-44 shrink-0 items-center border-border border-r-2 text-sm',
+							'group flex w-44 shrink-0 items-center border-border border-t-4 border-r-2 text-sm',
+							group ? tabGroupColor(group.color).bar : 'border-t-transparent',
 							isActive ? 'bg-accent' : 'hover:bg-accent/50',
 							isDragging && 'relative z-10 opacity-70',
 						)}
@@ -159,6 +199,34 @@ function TabItem({ tab }: { tab: NoteTab }) {
 				<ContextMenuItem disabled={tabs.length < 2} onClick={() => closeOthers(tab.id)}>
 					Close others
 				</ContextMenuItem>
+				<ContextMenuSeparator />
+				<ContextMenuItem onClick={() => groupTab(tab.id)}>Add to new group</ContextMenuItem>
+				{otherGroups.length > 0 && (
+					<ContextMenuSub>
+						<ContextMenuSubTrigger>Add to group</ContextMenuSubTrigger>
+						<ContextMenuSubContent>
+							{otherGroups.map((candidate) => (
+								<ContextMenuItem
+									key={candidate.id}
+									onClick={() => addToGroup(tab.id, candidate.id)}
+								>
+									<span
+										className={cn(
+											'size-2.5 shrink-0 rounded-full border border-border',
+											tabGroupColor(candidate.color).bg,
+										)}
+									/>
+									{candidate.name || 'Unnamed'}
+								</ContextMenuItem>
+							))}
+						</ContextMenuSubContent>
+					</ContextMenuSub>
+				)}
+				{group && (
+					<ContextMenuItem onClick={() => removeFromGroup(tab.id)}>
+						Remove from group
+					</ContextMenuItem>
+				)}
 				<ContextMenuSeparator />
 				<ContextMenuItem onClick={closeAll}>Close all</ContextMenuItem>
 			</ContextMenuContent>
