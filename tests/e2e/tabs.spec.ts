@@ -276,3 +276,51 @@ test('scrolls the tab bar to keep the active tab in view', async ({ page }) => {
 	await tab(page, last).click();
 	await expect(tab(page, last)).toBeInViewport();
 });
+
+//========================================
+// TAB GROUPS
+//========================================
+// Tabs can be put in a colored, named group
+// (like Chrome's tab groups). The group
+// collapses to its chip, can be renamed and
+// recolored, and survives a reload.
+//========================================
+
+test('groups tabs, collapses the group and keeps it (revealed by the active note) after a reload', async ({
+	page,
+}) => {
+	const first = uniqueTitle('Aba grupo A');
+	const second = uniqueTitle('Aba grupo B');
+	await createNote(page, first);
+	await createNote(page, second);
+
+	await tab(page, first).click({ button: 'right' });
+	await page.getByRole('menuitem', { name: 'Add to new group' }).click();
+	const chip = tabBar(page).getByRole('button', { name: 'Group', exact: true });
+	await expect(chip).toBeVisible();
+
+	await tab(page, second).click({ button: 'right' });
+	await page.getByRole('menuitem', { name: 'Add to group' }).hover();
+	await page.getByRole('menuitem', { name: 'Group', exact: true }).click();
+	expect(await tabTitles(page)).toEqual([first, second]);
+
+	await chip.click({ button: 'right' });
+	await page.getByLabel('Group name').fill('Estudos');
+	await page.getByRole('button', { name: 'Orange' }).click();
+	await page.keyboard.press('Enter');
+	const renamed = tabBar(page).getByRole('button', { name: 'Estudos' });
+	await expect(renamed).toBeVisible();
+
+	await renamed.click();
+	await expect(renamed).toHaveAttribute('aria-expanded', 'false');
+	expect(await tabTitles(page)).toEqual([]);
+
+	await page.reload();
+	await expect(renamed).toHaveAttribute('aria-expanded', 'true');
+	expect(await tabTitles(page)).toEqual([first, second]);
+
+	await renamed.click({ button: 'right' });
+	await page.getByRole('button', { name: 'Ungroup' }).click();
+	await expect(renamed).toHaveCount(0);
+	expect(await tabTitles(page)).toEqual([first, second]);
+});

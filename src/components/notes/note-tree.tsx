@@ -48,6 +48,7 @@ import {
 import { useNotesTree } from './notes-context';
 import { OpenFoldersProvider, useOpenFolders } from './open-folders-context';
 import { useSync } from './sync-context';
+import { tabGroupColor } from './tab-group-colors';
 import { useNoteTabs } from './tabs-context';
 import { type DragItem, TreeDndProvider, TreeRoot, useTreeItem } from './tree-dnd';
 
@@ -304,6 +305,8 @@ function TreeNode({
 	const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
 	const params = useParams<{ id?: string }>();
 	const isActive = node.type === 'note' && params.id === node.id;
+	const { groupOfNote } = useNoteTabs();
+	const noteGroup = node.type === 'note' ? groupOfNote(node.id) : undefined;
 	const { ref, dragProps, isDragging, isDropTarget, movedInto } = useTreeItem(node, parentId);
 
 	useEffect(() => {
@@ -477,6 +480,17 @@ function TreeNode({
 					<FileTextIcon className='size-4 shrink-0' />
 					<span className='truncate'>{node.name}</span>
 					{node.isPinned && <PinIcon className='size-3 shrink-0 fill-primary text-primary' />}
+					{noteGroup && (
+						<span
+							role='img'
+							aria-label={`Tab group ${noteGroup.name}`}
+							title={noteGroup.name}
+							className={cn(
+								'ml-auto size-2 shrink-0 rounded-full border border-border',
+								tabGroupColor(noteGroup.color).bg,
+							)}
+						/>
+					)}
 				</ContextMenuTrigger>
 
 				<ContextMenuContent>
