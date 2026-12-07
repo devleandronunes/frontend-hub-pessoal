@@ -1,5 +1,4 @@
-// Group colors come from the hub palette (supernova, ripe-lemon, tuatara). The class names are
-// written out in full so Tailwind can see them.
+// Class names are spelled out in full so Tailwind can see them.
 export const TAB_GROUP_COLORS = [
 	{ id: 'yellow', label: 'Yellow', bg: 'bg-supernova-300', bar: 'border-t-supernova-300' },
 	{ id: 'amber', label: 'Amber', bg: 'bg-supernova-500', bar: 'border-t-supernova-500' },

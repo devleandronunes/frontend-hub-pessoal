@@ -56,7 +56,6 @@ export function NoteTabs() {
 		}
 	}
 
-	// Tabs of a collapsed group are hidden; the group shows only its chip.
 	const visibleTabs = tabs.filter(
 		(tab) => !groups.find((group) => group.id === tab.groupId)?.collapsed,
 	);

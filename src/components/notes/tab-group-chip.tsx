@@ -11,7 +11,6 @@ import { cn } from '@/lib/utils';
 const actionClassName =
 	'flex items-center gap-2 rounded px-2 py-1.5 text-left text-sm hover:bg-accent [&_svg]:size-4 [&_svg]:shrink-0';
 
-// The label of a tab group. Click collapses or expands the group; right-click opens its editor.
 export function TabGroupChip({ group, count }: { group: TabGroup; count: number }) {
 	const { toggleGroup, updateGroup, ungroup, closeGroup } = useNoteTabs();
 	const [editing, setEditing] = useState(false);

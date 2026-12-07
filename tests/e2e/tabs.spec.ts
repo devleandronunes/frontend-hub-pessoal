@@ -315,7 +315,6 @@ test('groups tabs, collapses the group and keeps it (revealed by the active note
 	await expect(renamed).toHaveAttribute('aria-expanded', 'false');
 	expect(await tabTitles(page)).toEqual([]);
 
-	// Reloading opens the active note again, which reveals the group it belongs to.
 	await page.reload();
 	await expect(renamed).toHaveAttribute('aria-expanded', 'true');
 	expect(await tabTitles(page)).toEqual([first, second]);

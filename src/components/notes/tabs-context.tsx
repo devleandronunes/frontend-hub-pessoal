@@ -117,8 +117,6 @@ function parseStoredTabs(value: unknown): StoredTabs | null {
 	});
 }
 
-// Keeps every group's tabs side by side (the group sits where its first tab is) and drops groups
-// that no longer have tabs. Returns the same object when nothing needed fixing.
 function normalize(state: StoredTabs): StoredTabs {
 	const ordered: NoteTab[] = [];
 	const placed = new Set<string>();
@@ -156,7 +154,6 @@ function collectTitles(nodes: NoteTreeNode[], titles: Map<string, string>) {
 	return titles;
 }
 
-// Moves a tab to the end of its (new) group's block.
 function placeAtEndOfGroup(tabs: NoteTab[], moved: NoteTab): NoteTab[] {
 	const rest = tabs.filter((tab) => tab.id !== moved.id);
 	let lastIndex = -1;
@@ -291,7 +288,6 @@ export function NoteTabsProvider({ children }: { children: ReactNode }) {
 		});
 	}, [loaded, titles, setTabs]);
 
-	// Closes the given tabs; when the active one is among them, goes to the nearest tab that stays.
 	const closeTabs = useCallback(
 		(ids: string[]) => {
 			const closing = new Set(ids);
@@ -350,7 +346,6 @@ export function NoteTabsProvider({ children }: { children: ReactNode }) {
 					return current;
 				}
 
-				// Dropping a tab on another one puts it in that tab's group (or takes it out of its own).
 				const target = current[to];
 				const source = current[from];
 				if (!target || !source) {
@@ -419,7 +414,6 @@ export function NoteTabsProvider({ children }: { children: ReactNode }) {
 					return current;
 				}
 
-				// Like Chrome, the tab lands right after the group it left.
 				const rest = current.tabs.filter((candidate) => candidate.id !== id);
 				let lastIndex = -1;
 				rest.forEach((candidate, index) => {
