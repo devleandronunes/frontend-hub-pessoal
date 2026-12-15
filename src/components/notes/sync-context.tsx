@@ -51,7 +51,7 @@ export function SyncProvider({ children }: { children: ReactNode }) {
 export function useSync() {
 	const context = useContext(SyncContext);
 	if (!context) {
-		throw new Error('useSync must be used inside SyncProvider');
+		throw new Error('useSync deve ser usado dentro de SyncProvider');
 	}
 
 	return context;

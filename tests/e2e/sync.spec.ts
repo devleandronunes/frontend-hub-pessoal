@@ -9,7 +9,7 @@ import { login, uniqueTitle } from './helpers';
 // Uses the real dev notes repository.
 //========================================
 
-test('creates a note, syncs it, and finds it in the sync history', async ({ page }) => {
+test('cria uma nota, sincroniza e a encontra no histórico', async ({ page }) => {
 	await login(page);
 
 	const title = uniqueTitle('Nota sincronizada E2E');
@@ -48,7 +48,7 @@ test('creates a note, syncs it, and finds it in the sync history', async ({ page
 // server, so nothing is pushed.
 //========================================
 
-test('closes the sync dialog with an error when the apply request fails', async ({ page }) => {
+test('fecha o diálogo de sync com um erro quando a aplicação falha', async ({ page }) => {
 	test.setTimeout(120000);
 	await login(page);
 

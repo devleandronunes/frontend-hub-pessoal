@@ -8,8 +8,8 @@ const buttonVariants = cva(
     "group/button font-head font-medium inline-flex cursor-pointer items-center justify-center gap-2 rounded whitespace-nowrap select-none transition-all duration-200",
     "disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-60",
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-invalid:border-destructive",
-    // Icons keep their own size; we only set a default when none is given so
-    // RetroUI's h-4/size-4 icons aren't overridden.
+    // Ícones mantêm o próprio tamanho: o padrão só vale quando nenhum é informado, para não
+    // sobrescrever os ícones h-4/size-4 do RetroUI.
     "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
   ),
   {

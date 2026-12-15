@@ -36,7 +36,7 @@ apiClient.interceptors.response.use(
 	(error: unknown) => Promise.reject(toApiError(error)),
 );
 
-// A API responde em en-US; o `code` é o que permite mostrar a mensagem no idioma escolhido.
+// A API responde em pt-BR; o `code` é o que permite mostrar a mensagem no idioma escolhido.
 export function translateProblem(body: ProblemBody | null | undefined) {
 	return body?.code ? getMessages().apiErrors[body.code] : undefined;
 }
@@ -72,7 +72,6 @@ function toApiError(error: unknown) {
 		translateProblem(body) ??
 			body?.detail ??
 			firstValidationError ??
-			body?.title ??
 			getMessages().errors.requestFailed(status),
 		status,
 	);

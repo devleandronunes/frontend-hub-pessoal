@@ -505,7 +505,7 @@ export function NoteTabsProvider({ children }: { children: ReactNode }) {
 export function useNoteTabs() {
 	const context = useContext(NoteTabsContext);
 	if (!context) {
-		throw new Error('useNoteTabs must be used inside NoteTabsProvider');
+		throw new Error('useNoteTabs deve ser usado dentro de NoteTabsProvider');
 	}
 
 	return context;

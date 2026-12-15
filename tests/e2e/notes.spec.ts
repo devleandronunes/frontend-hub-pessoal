@@ -14,7 +14,7 @@ test.beforeEach(async ({ page }) => {
 // the content in the preview.
 //========================================
 
-test('creates a note, edits it, and confirms auto-save', async ({ page }) => {
+test('cria uma nota, edita e confirma o salvamento automático', async ({ page }) => {
 	const title = uniqueTitle('Nota E2E');
 
 	await page.getByRole('button', { name: 'New note' }).click();
@@ -39,7 +39,7 @@ test('creates a note, edits it, and confirms auto-save', async ({ page }) => {
 // and deletes it after confirming.
 //========================================
 
-test('renames and deletes a note from the tree', async ({ page }) => {
+test('renomeia e apaga uma nota pela árvore', async ({ page }) => {
 	const title = uniqueTitle('Nota para apagar');
 	const renamed = uniqueTitle('Nota renomeada');
 
@@ -72,7 +72,7 @@ test('renames and deletes a note from the tree', async ({ page }) => {
 // it was stored as typed.
 //========================================
 
-test('saves content with shell commands and accents', async ({ page }) => {
+test('salva conteúdo com comandos de shell e acentos', async ({ page }) => {
 	const title = uniqueTitle('Conexão servidor');
 	const content = '# Conexão\n```\ncurl -fsSL https://example.com/install.sh | sh\n```';
 
@@ -98,7 +98,7 @@ test('saves content with shell commands and accents', async ({ page }) => {
 // generic one.
 //========================================
 
-test('shows the API message when a title already exists', async ({ page }) => {
+test('mostra a mensagem da API quando o título já existe', async ({ page }) => {
 	const title = uniqueTitle('Nota duplicada');
 
 	await page.getByRole('button', { name: 'New note' }).click();
@@ -122,7 +122,7 @@ test('shows the API message when a title already exists', async ({ page }) => {
 // covers the editor/preview.
 //========================================
 
-test('notes shell has no serious a11y violations', async ({ page }) => {
+test('tela de notas não tem violações graves de acessibilidade', async ({ page }) => {
 	const title = uniqueTitle('Nota a11y');
 
 	await page.getByRole('button', { name: 'New note' }).click();
@@ -146,7 +146,7 @@ test('notes shell has no serious a11y violations', async ({ page }) => {
 // 401 into the session expired message.
 //========================================
 
-test('shows the session expired message when the token is invalid', async ({ page }) => {
+test('mostra a mensagem de sessão expirada quando o token é inválido', async ({ page }) => {
 	await page.evaluate(() => localStorage.setItem('hub-pessoal:token', 'invalid-token'));
 
 	await page.getByRole('button', { name: 'New note' }).click();
@@ -164,7 +164,7 @@ test('shows the session expired message when the token is invalid', async ({ pag
 // reached.
 //========================================
 
-test('shows the connection error message when the API is unreachable', async ({ page }) => {
+test('mostra a mensagem de erro de conexão quando a API está fora do ar', async ({ page }) => {
 	await page.route('**/notes', (route) => route.abort());
 
 	await page.getByRole('button', { name: 'New note' }).click();

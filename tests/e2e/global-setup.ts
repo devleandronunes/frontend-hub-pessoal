@@ -18,11 +18,11 @@ export default function globalSetup() {
 	const database = process.env.E2E_DB_NAME ?? 'personalhub_dev';
 
 	if (!LOCAL_HOSTS.includes(apiUrl.hostname)) {
-		throw new Error(`Refusing to reset the data: the API at ${apiUrl.origin} is not local.`);
+		throw new Error(`Os dados não serão apagados: a API em ${apiUrl.origin} não é local.`);
 	}
 
 	if (!database.endsWith('_dev')) {
-		throw new Error(`Refusing to reset the data: "${database}" is not a dev database.`);
+		throw new Error(`Os dados não serão apagados: "${database}" não é um banco de dev.`);
 	}
 
 	try {
@@ -45,7 +45,7 @@ export default function globalSetup() {
 		);
 	} catch (error) {
 		throw new Error(
-			`Couldn't reset the dev database. Is Docker running and is the container "${container}" up?`,
+			`Não foi possível limpar o banco de dev. O Docker está rodando e o container "${container}" está de pé?`,
 			{ cause: error },
 		);
 	}

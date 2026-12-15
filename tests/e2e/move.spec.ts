@@ -56,7 +56,7 @@ async function createNote(page: Page, title: string) {
 // bring it back to the root.
 //========================================
 
-test('moves a note into a folder and back to the root', async ({ page }) => {
+test('move uma nota para uma pasta e de volta para a raiz', async ({ page }) => {
 	const folderName = uniqueTitle('Pasta mover');
 	const title = uniqueTitle('Nota mover');
 	await createFolder(page, folderName);
@@ -82,9 +82,7 @@ test('moves a note into a folder and back to the root', async ({ page }) => {
 // deep), then moves it to the root.
 //========================================
 
-test('moves a folder out of its parent and blocks dropping it into its own subtree', async ({
-	page,
-}) => {
+test('tira uma pasta do pai e impede soltá-la na própria subárvore', async ({ page }) => {
 	const parentName = uniqueTitle('Pasta pai');
 	const childName = uniqueTitle('Pasta filha');
 	await createFolder(page, parentName);
@@ -113,7 +111,7 @@ test('moves a folder out of its parent and blocks dropping it into its own subtr
 // expects the message sent by the API.
 //========================================
 
-test('shows the API message when the target folder already has that title', async ({ page }) => {
+test('mostra a mensagem da API quando a pasta de destino já tem esse título', async ({ page }) => {
 	const folderName = uniqueTitle('Pasta conflito');
 	const title = uniqueTitle('Nota conflito');
 	await createFolder(page, folderName);
@@ -147,7 +145,7 @@ test('shows the API message when the target folder already has that title', asyn
 // bar again.
 //========================================
 
-test('moves a folder with the keyboard', async ({ page }) => {
+test('move uma pasta pelo teclado', async ({ page }) => {
 	const parentName = uniqueTitle('Pasta teclado');
 	const firstName = uniqueTitle('Pasta A');
 	const secondName = uniqueTitle('Pasta B');

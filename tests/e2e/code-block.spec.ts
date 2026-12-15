@@ -15,8 +15,8 @@ test.beforeEach(async ({ page, context }) => {
 // without the trailing newline.
 //========================================
 
-test('copies a code block from the preview', async ({ page }) => {
-	const title = uniqueTitle('Copy code');
+test('copia um bloco de código do preview', async ({ page }) => {
+	const title = uniqueTitle('Copiar código');
 	const code = 'echo "hello"\nls -la';
 
 	await page.getByRole('button', { name: 'New note' }).click();
