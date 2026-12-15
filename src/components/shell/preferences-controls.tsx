@@ -29,8 +29,8 @@ export function PreferencesControls({ className }: { className?: string }) {
 				onClick={() => setTheme(isLight ? 'dark' : 'light')}
 				className='rounded p-1.5 hover:bg-accent'
 			>
-				<SunIcon className='hidden size-4 dark:block' />
-				<MoonIcon className='size-4 dark:hidden' />
+				<MoonIcon className='hidden size-4 dark:block' />
+				<SunIcon className='size-4 dark:hidden' />
 			</button>
 			<button
 				type='button'

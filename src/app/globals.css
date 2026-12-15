@@ -94,25 +94,25 @@
 
 :root {
 	--radius: 0.25rem;
-	--background: #ffffff;
-	--foreground: #0a0a0a;
+	--background: #fbf9f8;
+	--foreground: #0b0b0b;
 	--primary: #ffc71f;
 	--secondary: #3d3d3d;
 	--tertiary: #fadd18;
 	--tertiary-foreground: #000000;
 	--border: #000000;
 	--card: #ffffff;
-	--card-foreground: #0a0a0a;
+	--card-foreground: #0b0b0b;
 	--popover: #ffffff;
-	--popover-foreground: #0a0a0a;
+	--popover-foreground: #0b0b0b;
 	--secondary-foreground: #fafafa;
-	--muted: #f2f2f2;
-	--muted-foreground: #5c5c5c;
+	--muted: #f3efec;
+	--muted-foreground: #535353;
 	--input: #ffffff;
 	--shadow-color: #3d3d3d;
 	--primary-hover: #ffc700;
 	--primary-foreground: #000000;
-	--accent: #ffe7a3;
+	--accent: #fff5c6;
 	--accent-foreground: #1a1815;
 	--ring: #ffc71f;
 	--chart-1: #c4a1ff;
