@@ -24,7 +24,7 @@ const SCREENSHOT_OPTIONS = { maxDiffPixelRatio: 0.02 };
 // baseline in visual.spec.ts-snapshots.
 //========================================
 
-test('login screen visual snapshot', async ({ page }) => {
+test('snapshot visual da tela de login', async ({ page }) => {
 	await page.goto('/login');
 	await expect(page).toHaveScreenshot('login.png', SCREENSHOT_OPTIONS);
 });
@@ -37,12 +37,12 @@ test('login screen visual snapshot', async ({ page }) => {
 // button are masked (see inside).
 //========================================
 
-test('notes shell visual snapshot', async ({ page }) => {
+test('snapshot visual da tela de notas', async ({ page }) => {
 	await login(page);
 
-	// The notes tree (aside) and the sync button change content/color with the real state of the
-	// dev database and repository (other specs create notes without deleting them, and the sync
-	// state varies) -- masked so only the chrome/theme (header, borders, spacing) is compared.
+	// A árvore de notas (aside) e o botão de sync mudam de conteúdo/cor conforme o estado real do
+	// banco e do repositório de dev (outros specs criam notas sem apagar, e o estado do sync varia)
+	// -- ficam mascarados para comparar só o chrome/tema (cabeçalho, bordas, espaçamento).
 	await expect(page).toHaveScreenshot('notes-shell.png', {
 		...SCREENSHOT_OPTIONS,
 		mask: [

@@ -37,7 +37,7 @@ async function savedContent(page: Page) {
 // button and after a reload.
 //========================================
 
-test('picks the markdown editor from the arrow and remembers the choice', async ({ page }) => {
+test('escolhe o editor markdown pela seta e lembra a escolha', async ({ page }) => {
 	await expect(markdownEditor(page)).toBeHidden();
 
 	await chooseEditor(page, 'Markdown editor');
@@ -65,7 +65,9 @@ test('picks the markdown editor from the arrow and remembers the choice', async 
 // saved note is plain markdown again.
 //========================================
 
-test('turns typed markdown into formatted text and saves it as markdown', async ({ page }) => {
+test('transforma o markdown digitado em texto formatado e salva como markdown', async ({
+	page,
+}) => {
 	await chooseEditor(page, 'Markdown editor');
 	await markdownEditor(page).click();
 	await page.keyboard.type('# Titulo');
@@ -89,7 +91,7 @@ test('turns typed markdown into formatted text and saves it as markdown', async 
 // and the code block.
 //========================================
 
-test('formats the selection with the keyboard shortcuts', async ({ page }) => {
+test('formata a seleção com os atalhos de teclado', async ({ page }) => {
 	await chooseEditor(page, 'Markdown editor');
 	const editor = markdownEditor(page);
 	await editor.click();
@@ -124,7 +126,7 @@ test('formats the selection with the keyboard shortcuts', async ({ page }) => {
 // shows it formatted without rewriting it.
 //========================================
 
-test('continues and nests lists', async ({ page }) => {
+test('continua e aninha listas', async ({ page }) => {
 	await chooseEditor(page, 'Markdown editor');
 	await markdownEditor(page).click();
 	await page.keyboard.type('- um');
@@ -134,7 +136,7 @@ test('continues and nests lists', async ({ page }) => {
 	await expect(markdownEditor(page).locator('ul ul li')).toHaveText('dois');
 });
 
-test('shows a note written as text formatted and leaves it unchanged until edited', async ({
+test('mostra formatada uma nota escrita como texto e não a altera até ser editada', async ({
 	page,
 }) => {
 	const original = '* item\n\n__negrito__ e [link](https://exemplo.dev)';
@@ -160,7 +162,7 @@ test('shows a note written as text formatted and leaves it unchanged until edite
 // preview renders tables and strikethrough.
 //========================================
 
-test('keeps tables, task items and images when a note is edited', async ({ page }) => {
+test('mantém tabelas, itens de tarefa e imagens quando a nota é editada', async ({ page }) => {
 	const original = [
 		'- [ ] tarefa',
 		'',

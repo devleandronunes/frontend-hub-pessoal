@@ -63,7 +63,7 @@ async function nextFrames(page: Page) {
 // state after a reload.
 //========================================
 
-test('remembers which folders are open after a reload', async ({ page }) => {
+test('lembra as pastas abertas depois de recarregar', async ({ page }) => {
 	const parent = uniqueTitle('Pasta lembrada');
 	const child = uniqueTitle('Subpasta lembrada');
 	const closed = uniqueTitle('Pasta fechada');
@@ -97,7 +97,9 @@ test('remembers which folders are open after a reload', async ({ page }) => {
 // the URL active.
 //========================================
 
-test('restores the open tabs, their order and the preview tab after a reload', async ({ page }) => {
+test('restaura as abas abertas, a ordem e a aba de prévia depois de recarregar', async ({
+	page,
+}) => {
 	const first = uniqueTitle('Aba salva A');
 	const second = uniqueTitle('Aba salva B');
 	const third = uniqueTitle('Aba salva C');
@@ -125,7 +127,7 @@ test('restores the open tabs, their order and the preview tab after a reload', a
 // nothing when every tab had been closed.
 //========================================
 
-test('opens the last active note when /notes is opened without a link', async ({ page }) => {
+test('abre a última nota ativa quando /notes é aberto sem link', async ({ page }) => {
 	const first = uniqueTitle('Aba entrada A');
 	const second = uniqueTitle('Aba entrada B');
 	await createNote(page, first);
@@ -139,7 +141,7 @@ test('opens the last active note when /notes is opened without a link', async ({
 	await expect(page).toHaveURL(/\/notes\/[\w-]+/);
 });
 
-test('does not reopen anything after every tab was closed', async ({ page }) => {
+test('não reabre nada depois que todas as abas foram fechadas', async ({ page }) => {
 	const title = uniqueTitle('Aba encerrada');
 	await createNote(page, title);
 	await closeTab(page, title);
@@ -158,7 +160,9 @@ test('does not reopen anything after every tab was closed', async ({ page }) => 
 // ignored instead of breaking the page.
 //========================================
 
-test('drops saved tabs whose note is gone and ignores corrupt data', async ({ page }) => {
+test('descarta abas salvas de notas que não existem mais e ignora dados corrompidos', async ({
+	page,
+}) => {
 	const title = uniqueTitle('Aba sobrevivente');
 	await createNote(page, title);
 
@@ -188,7 +192,7 @@ test('drops saved tabs whose note is gone and ignores corrupt data', async ({ pa
 // the saved tabs must be left alone.
 //========================================
 
-test('keeps the saved tabs when the tree request fails', async ({ page }) => {
+test('mantém as abas salvas quando a busca da árvore falha', async ({ page }) => {
 	const title = uniqueTitle('Aba offline');
 	await createNote(page, title);
 

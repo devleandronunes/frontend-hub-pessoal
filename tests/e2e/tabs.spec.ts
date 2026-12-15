@@ -80,7 +80,7 @@ async function dragTo(page: Page, source: Locator, target: Locator) {
 // another note from the tree takes its place.
 //========================================
 
-test('opens a note from the tree as a preview tab that the next click replaces', async ({
+test('abre uma nota da árvore como aba de prévia que o próximo clique substitui', async ({
 	page,
 }) => {
 	const first = uniqueTitle('Aba previa A');
@@ -111,7 +111,7 @@ test('opens a note from the tree as a preview tab that the next click replaces',
 // another tab instead of replacing it.
 //========================================
 
-test('keeps a tab open after editing it', async ({ page }) => {
+test('mantém a aba aberta depois de editar a nota', async ({ page }) => {
 	const first = uniqueTitle('Aba fixa A');
 	const second = uniqueTitle('Aba fixa B');
 	await createNote(page, first);
@@ -144,7 +144,7 @@ test('keeps a tab open after editing it', async ({ page }) => {
 // the empty state.
 //========================================
 
-test('closes the active tab and opens its neighbour', async ({ page }) => {
+test('fecha a aba ativa e abre a vizinha', async ({ page }) => {
 	const first = uniqueTitle('Aba fechar A');
 	const second = uniqueTitle('Aba fechar B');
 	const third = uniqueTitle('Aba fechar C');
@@ -173,7 +173,7 @@ test('closes the active tab and opens its neighbour', async ({ page }) => {
 // "Close all" empties the bar.
 //========================================
 
-test('closes tabs from the context menu and with the middle button', async ({ page }) => {
+test('fecha abas pelo menu de contexto e pelo botão do meio', async ({ page }) => {
 	const first = uniqueTitle('Aba menu A');
 	const second = uniqueTitle('Aba menu B');
 	const third = uniqueTitle('Aba menu C');
@@ -208,7 +208,7 @@ test('closes tabs from the context menu and with the middle button', async ({ pa
 // Space to drop).
 //========================================
 
-test('reorders tabs by dragging and with the keyboard', async ({ page }) => {
+test('reordena abas arrastando e pelo teclado', async ({ page }) => {
 	const first = uniqueTitle('Aba ordem A');
 	const second = uniqueTitle('Aba ordem B');
 	const third = uniqueTitle('Aba ordem C');
@@ -238,7 +238,7 @@ test('reorders tabs by dragging and with the keyboard', async ({ page }) => {
 // the tab.
 //========================================
 
-test('shows a renamed note on its tab and closes the tab when it is deleted', async ({ page }) => {
+test('mostra o novo nome na aba e fecha a aba quando a nota é apagada', async ({ page }) => {
 	const title = uniqueTitle('Aba renomear');
 	const renamed = uniqueTitle('Aba renomeada');
 	await createNote(page, title);
@@ -262,7 +262,7 @@ test('shows a renamed note on its tab and closes the tab when it is deleted', as
 // sideways and the active tab stays in view.
 //========================================
 
-test('scrolls the tab bar to keep the active tab in view', async ({ page }) => {
+test('rola a barra de abas para manter a aba ativa visível', async ({ page }) => {
 	const first = uniqueTitle('Aba muitas A');
 	const middle = ['B', 'C', 'D', 'E'].map((letter) => uniqueTitle(`Aba muitas ${letter}`));
 	const last = uniqueTitle('Aba muitas F');
@@ -286,7 +286,7 @@ test('scrolls the tab bar to keep the active tab in view', async ({ page }) => {
 // recolored, and survives a reload.
 //========================================
 
-test('groups tabs, collapses the group and keeps it (revealed by the active note) after a reload', async ({
+test('agrupa abas, recolhe o grupo e o mantém (revelado pela nota ativa) depois de recarregar', async ({
 	page,
 }) => {
 	const first = uniqueTitle('Aba grupo A');
@@ -325,7 +325,7 @@ test('groups tabs, collapses the group and keeps it (revealed by the active note
 	expect(await tabTitles(page)).toEqual([first, second]);
 });
 
-test('creates a note inside a group from the group editor', async ({ page }) => {
+test('cria uma nota dentro de um grupo pelo editor do grupo', async ({ page }) => {
 	const first = uniqueTitle('Aba grupo C');
 	const created = uniqueTitle('Nota no grupo');
 	await createNote(page, first);

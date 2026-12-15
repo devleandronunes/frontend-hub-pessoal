@@ -27,7 +27,7 @@ const FLOW = 'graph TD\n  A[Inicio] --> B{Decisao}\n  B -->|sim| C[Fim]\n  B -->
 // the copy button hands back the source.
 //========================================
 
-test('draws a mermaid block in the preview and copies its source', async ({ page }) => {
+test('desenha um bloco mermaid no preview e copia o código', async ({ page }) => {
 	await openPreviewWith(page, `# Fluxo\n\n\`\`\`mermaid\n${FLOW}\n\`\`\``);
 
 	const diagram = page.locator('.prose svg[id^="mermaid"]');
@@ -56,7 +56,7 @@ test('draws a mermaid block in the preview and copies its source', async ({ page
 // code block, so it can be fixed.
 //========================================
 
-test('shows the error and the source when the diagram is not valid', async ({ page }) => {
+test('mostra o erro e o código quando o diagrama é inválido', async ({ page }) => {
 	await openPreviewWith(page, '```mermaid\ngraph TD\n  A --> \n```');
 
 	await expect(page.locator('.prose svg[id^="mermaid"]')).toHaveCount(0);
@@ -71,7 +71,7 @@ test('shows the error and the source when the diagram is not valid', async ({ pa
 // code block, and other diagram types draw.
 //========================================
 
-test('keeps other code blocks as they are and draws other diagram types', async ({ page }) => {
+test('mantém os outros blocos de código e desenha outros tipos de diagrama', async ({ page }) => {
 	await openPreviewWith(
 		page,
 		'```bash\nls -la\n```\n\n```mermaid\nsequenceDiagram\n  Ana->>Beto: Oi\n  Beto-->>Ana: Ola\n```',

@@ -15,7 +15,7 @@ test.beforeEach(async ({ page }) => {
 // survives a reload.
 //========================================
 
-test('minimizes the app sidebar to an icon rail and remembers it', async ({ page }) => {
+test('minimiza a barra lateral para uma faixa de ícones e lembra a escolha', async ({ page }) => {
 	await page.getByRole('button', { name: 'Minimize app sidebar' }).click();
 
 	await expect(page.getByRole('heading', { name: 'Personal Hub' })).toBeHidden();
@@ -45,7 +45,7 @@ test('minimizes the app sidebar to an icon rail and remembers it', async ({ page
 // is expanded again.
 //========================================
 
-test('remembers the collapsed notes tree after a reload', async ({ page }) => {
+test('lembra a árvore de notas recolhida depois de recarregar', async ({ page }) => {
 	await page.getByRole('button', { name: 'Collapse sidebar' }).click();
 	await expect(page.getByRole('button', { name: 'New note' })).toBeHidden();
 
