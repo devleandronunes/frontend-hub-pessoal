@@ -89,11 +89,7 @@ export async function applySync(fingerprint: string): Promise<ApplySyncResult> {
 	if (response.status < 200 || response.status >= 300) {
 		return {
 			kind: 'gitFailure',
-			detail:
-				translateProblem(response.data) ??
-				response.data?.detail ??
-				response.data?.title ??
-				getMessages().sync.failed,
+			detail: translateProblem(response.data) ?? response.data?.detail ?? getMessages().sync.failed,
 		};
 	}
 

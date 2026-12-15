@@ -43,7 +43,7 @@ test('troca o tema e o idioma e lembra a escolha', async ({ page }) => {
 //========================================
 // MENSAGENS DA API EM PORTUGUÊS
 //========================================
-// A API responde em inglês com um código;
+// A API responde em português com um código;
 // a tela mostra o texto no idioma
 // escolhido.
 //========================================
