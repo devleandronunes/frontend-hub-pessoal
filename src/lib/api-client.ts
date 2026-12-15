@@ -1,10 +1,9 @@
 import axios, { isAxiosError } from 'axios';
 import { getToken } from '@/lib/auth-token';
+import { type ApiErrorCode, getMessages } from '@/lib/i18n';
 
 type ProblemBody = {
-	title?: string;
-	detail?: string;
-	errors?: Record<string, string[]>;
+	code?: ApiErrorCode;
 };
 
 export class ApiError extends Error {
@@ -34,35 +33,37 @@ apiClient.interceptors.response.use(
 	(error: unknown) => Promise.reject(toApiError(error)),
 );
 
+// A API responde em pt-BR e o texto dela nunca vai para a tela: a mensagem sai das traduções, pelo
+// `code` ou pelo status.
+export function translateProblem(body: ProblemBody | null | undefined) {
+	return body?.code ? getMessages().apiErrors[body.code] : undefined;
+}
+
 function toApiError(error: unknown) {
 	if (!isAxiosError(error) || axios.isCancel(error)) {
 		return error;
 	}
 
 	if (!error.response) {
-		return new ApiError("Couldn't reach the server. Check your connection and try again.", null);
+		return new ApiError(getMessages().errors.offline, null);
 	}
 
 	const { status, data } = error.response;
 
 	if (status === 401) {
-		return new ApiError('Your session expired. Log in again.', status);
+		return new ApiError(getMessages().errors.sessionExpired, status);
 	}
 
 	if (status === 403) {
-		return new ApiError("The server's firewall blocked this request.", status);
+		return new ApiError(getMessages().errors.blocked, status);
 	}
 
 	if (status === 404) {
-		return new ApiError('That note or folder no longer exists.', status);
+		return new ApiError(getMessages().errors.gone, status);
 	}
 
 	const body: ProblemBody | null =
 		typeof data === 'object' && data !== null && !(data instanceof Blob) ? data : null;
-	const firstValidationError = body?.errors ? Object.values(body.errors).flat()[0] : undefined;
 
-	return new ApiError(
-		body?.detail ?? firstValidationError ?? body?.title ?? `Request failed (${status}).`,
-		status,
-	);
+	return new ApiError(translateProblem(body) ?? getMessages().errors.requestFailed(status), status);
 }

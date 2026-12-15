@@ -24,6 +24,8 @@ import {
 } from '@dnd-kit/core';
 import { FileTextIcon, FolderIcon } from 'lucide-react';
 import { createContext, type ReactNode, useContext, useState } from 'react';
+import { useTranslation } from '@/hooks/use-translation';
+import type { Messages } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import type { NoteTreeNode } from '@/services/notes-service';
 
@@ -93,16 +95,18 @@ const keyboardCoordinateGetter: KeyboardCoordinateGetter = (
 	return { x: currentCoordinates.x, y: currentCoordinates.y + (nextCenter - currentCenter) };
 };
 
-const announcements: Announcements = {
-	onDragStart: ({ active }) => `Picked up ${dragItemOf(active).name}.`,
-	onDragOver: ({ active, over }) =>
-		over ? `${dragItemOf(active).name} is over ${dropDataOf(over).label}.` : undefined,
-	onDragEnd: ({ active, over }) =>
-		over
-			? `${dragItemOf(active).name} was dropped on ${dropDataOf(over).label}.`
-			: `${dragItemOf(active).name} was dropped.`,
-	onDragCancel: ({ active }) => `Moving ${dragItemOf(active).name} was cancelled.`,
-};
+function buildAnnouncements({ dnd }: Messages): Announcements {
+	return {
+		onDragStart: ({ active }) => dnd.pickedUp(dragItemOf(active).name),
+		onDragOver: ({ active, over }) =>
+			over ? dnd.isOver(dragItemOf(active).name, dropDataOf(over).label) : undefined,
+		onDragEnd: ({ active, over }) =>
+			over
+				? dnd.droppedOn(dragItemOf(active).name, dropDataOf(over).label)
+				: dnd.dropped(dragItemOf(active).name),
+		onDragCancel: ({ active }) => dnd.cancelled(dragItemOf(active).name),
+	};
+}
 
 function dragItemOf(active: Active) {
 	return active.data.current as DragItem;
@@ -149,6 +153,7 @@ export function TreeDndProvider({
 	onMove: (item: DragItem, folderId: string | null) => Promise<boolean>;
 	children: ReactNode;
 }) {
+	const { t } = useTranslation();
 	const [dragging, setDragging] = useState<DragItem | null>(null);
 	const [blockedIds, setBlockedIds] = useState<ReadonlySet<string>>(new Set());
 	const [overFolderId, setOverFolderId] = useState<string | null | undefined>(undefined);
@@ -203,11 +208,8 @@ export function TreeDndProvider({
 			onDragEnd={handleDragEnd}
 			onDragCancel={reset}
 			accessibility={{
-				announcements,
-				screenReaderInstructions: {
-					draggable:
-						'To move this item, press the space bar, use the up and down arrow keys to reach a folder, then press the space bar again to drop it. Press Escape to cancel.',
-				},
+				announcements: buildAnnouncements(t),
+				screenReaderInstructions: { draggable: t.dnd.instructions },
 			}}
 		>
 			<TreeDndContext.Provider value={{ dragging, blockedIds, overFolderId, movedInto }}>
@@ -230,10 +232,11 @@ export function TreeDndProvider({
 }
 
 export function TreeRoot({ children }: { children: ReactNode }) {
+	const { t } = useTranslation();
 	const { overFolderId } = useTreeDnd();
 	const { setNodeRef } = useDroppable({
 		id: ROOT_ID,
-		data: { folderId: null, label: 'the root', blocked: false } satisfies DropData,
+		data: { folderId: null, label: t.dnd.root, blocked: false } satisfies DropData,
 	});
 
 	return (
@@ -250,6 +253,7 @@ export function TreeRoot({ children }: { children: ReactNode }) {
 }
 
 export function useTreeItem(node: NoteTreeNode, parentId: string | null) {
+	const { t } = useTranslation();
 	const { dragging, blockedIds, overFolderId, movedInto } = useTreeDnd();
 	const isFolder = node.type === 'folder';
 	const item: DragItem = { id: node.id, type: node.type, name: node.name, parentId };
@@ -259,7 +263,7 @@ export function useTreeItem(node: NoteTreeNode, parentId: string | null) {
 		id: node.id,
 		data: {
 			folderId: isFolder ? node.id : parentId,
-			label: isFolder ? node.name : parentId === null ? 'the root' : `the folder of ${node.name}`,
+			label: isFolder ? node.name : parentId === null ? t.dnd.root : t.dnd.folderOf(node.name),
 			blocked: dragging !== null && blockedIds.has(node.id),
 		} satisfies DropData,
 	});

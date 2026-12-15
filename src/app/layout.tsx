@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Archivo_Black, Geist, Geist_Mono, Space_Grotesk } from 'next/font/google';
 import './globals.css';
+import { AppProviders } from '@/components/shell/app-providers';
 
 const archivoBlack = Archivo_Black({
 	subsets: ['latin'],
@@ -35,13 +36,14 @@ export default function RootLayout({
 }>) {
 	return (
 		<html
-			lang='en'
-			className={`dark ${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+			lang='en-US'
+			suppressHydrationWarning
+			className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
 		>
 			<body
 				className={`${archivoBlack.variable} ${spaceGrotesk.variable} flex min-h-full flex-col`}
 			>
-				{children}
+				<AppProviders>{children}</AppProviders>
 			</body>
 		</html>
 	);

@@ -1,4 +1,5 @@
 import { ApiError, apiClient } from '@/lib/api-client';
+import { getMessages } from '@/lib/i18n';
 
 export async function login(username: string, password: string): Promise<string> {
 	try {
@@ -9,7 +10,7 @@ export async function login(username: string, password: string): Promise<string>
 		return data.token;
 	} catch (error) {
 		if (error instanceof ApiError && error.status === 401) {
-			throw new Error('Invalid username or password.');
+			throw new Error(getMessages().login.invalidCredentials);
 		}
 
 		throw error;

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Spinner } from '@/components/ui/spinner';
+import { useTranslation } from '@/hooks/use-translation';
 import {
 	getSyncCommit,
 	getSyncHistory,
@@ -10,6 +11,7 @@ import {
 } from '@/services/sync-service';
 
 export default function SyncHistoryPage() {
+	const { locale, t } = useTranslation();
 	const [commits, setCommits] = useState<SyncCommitSummary[]>([]);
 	const [loading, setLoading] = useState(true);
 	const [expanded, setExpanded] = useState<string | null>(null);
@@ -35,18 +37,18 @@ export default function SyncHistoryPage() {
 	if (loading) {
 		return (
 			<div className='flex h-full items-center justify-center'>
-				<Spinner className='size-8' />
+				<Spinner className='size-8' aria-label={t.common.loading} />
 			</div>
 		);
 	}
 
 	if (commits.length === 0) {
-		return <div className='p-6 text-muted-foreground text-sm'>No commits yet.</div>;
+		return <div className='p-6 text-muted-foreground text-sm'>{t.sync.noCommits}</div>;
 	}
 
 	return (
 		<div className='mx-auto max-w-2xl p-6'>
-			<h1 className='mb-4 font-head text-lg'>Sync history</h1>
+			<h1 className='mb-4 font-head text-lg'>{t.sync.history}</h1>
 
 			<ul className='space-y-2'>
 				{commits.map((commit) => (
@@ -59,11 +61,12 @@ export default function SyncHistoryPage() {
 							<div>
 								<p className='font-medium'>{commit.message.split('\n')[0]}</p>
 								<p className='text-muted-foreground text-xs'>
-									{new Date(commit.committedAt).toLocaleString()} · {commit.commitHash.slice(0, 7)}
+									{new Date(commit.committedAt).toLocaleString(locale)} ·{' '}
+									{commit.commitHash.slice(0, 7)}
 								</p>
 							</div>
 							<span className='shrink-0 text-muted-foreground text-xs'>
-								{commit.filesChanged} file(s) +{commit.insertions}/-{commit.deletions}
+								{t.sync.filesCount(commit.filesChanged)} +{commit.insertions}/-{commit.deletions}
 							</span>
 						</button>
 
@@ -72,7 +75,9 @@ export default function SyncHistoryPage() {
 								{detail.files.map((file) => (
 									<li key={file.path} className='flex justify-between py-0.5'>
 										<span className='truncate'>{file.path}</span>
-										<span className='shrink-0 text-muted-foreground'>{file.changeType}</span>
+										<span className='shrink-0 text-muted-foreground'>
+											{t.sync.changeTypes[file.changeType] ?? file.changeType}
+										</span>
 									</li>
 								))}
 							</ul>

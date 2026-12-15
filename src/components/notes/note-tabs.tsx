@@ -32,9 +32,11 @@ import {
 	ContextMenuSubTrigger,
 	ContextMenuTrigger,
 } from '@/components/ui/context-menu';
+import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 
 export function NoteTabs() {
+	const { t } = useTranslation();
 	const { tabs, groups, moveTab } = useNoteTabs();
 
 	const sensors = useSensors(
@@ -67,7 +69,7 @@ export function NoteTabs() {
 				strategy={horizontalListSortingStrategy}
 			>
 				<nav
-					aria-label='Open notes'
+					aria-label={t.tabs.openNotes}
 					className='flex shrink-0 overflow-x-auto border-border border-b-2'
 				>
 					{tabs.map((tab, index) => {
@@ -92,6 +94,7 @@ export function NoteTabs() {
 }
 
 function TabItem({ tab }: { tab: NoteTab }) {
+	const { t } = useTranslation();
 	const {
 		tabs,
 		groups,
@@ -182,7 +185,7 @@ function TabItem({ tab }: { tab: NoteTab }) {
 				</Link>
 				<button
 					type='button'
-					aria-label={`Close ${title}`}
+					aria-label={t.tabs.closeTab(title)}
 					onClick={() => closeTab(tab.id)}
 					className={cn(
 						'mr-1 shrink-0 rounded p-0.5 hover:bg-border/40',
@@ -194,15 +197,15 @@ function TabItem({ tab }: { tab: NoteTab }) {
 			</ContextMenuTrigger>
 
 			<ContextMenuContent>
-				<ContextMenuItem onClick={() => closeTab(tab.id)}>Close</ContextMenuItem>
+				<ContextMenuItem onClick={() => closeTab(tab.id)}>{t.common.close}</ContextMenuItem>
 				<ContextMenuItem disabled={tabs.length < 2} onClick={() => closeOthers(tab.id)}>
-					Close others
+					{t.tabs.closeOthers}
 				</ContextMenuItem>
 				<ContextMenuSeparator />
-				<ContextMenuItem onClick={() => groupTab(tab.id)}>Add to new group</ContextMenuItem>
+				<ContextMenuItem onClick={() => groupTab(tab.id)}>{t.tabs.addToNewGroup}</ContextMenuItem>
 				{otherGroups.length > 0 && (
 					<ContextMenuSub>
-						<ContextMenuSubTrigger>Add to group</ContextMenuSubTrigger>
+						<ContextMenuSubTrigger>{t.tabs.addToGroup}</ContextMenuSubTrigger>
 						<ContextMenuSubContent>
 							{otherGroups.map((candidate) => (
 								<ContextMenuItem
@@ -215,7 +218,7 @@ function TabItem({ tab }: { tab: NoteTab }) {
 											tabGroupColor(candidate.color).bg,
 										)}
 									/>
-									{candidate.name || 'Unnamed'}
+									{candidate.name || t.tabs.unnamed}
 								</ContextMenuItem>
 							))}
 						</ContextMenuSubContent>
@@ -223,11 +226,11 @@ function TabItem({ tab }: { tab: NoteTab }) {
 				)}
 				{group && (
 					<ContextMenuItem onClick={() => removeFromGroup(tab.id)}>
-						Remove from group
+						{t.tabs.removeFromGroup}
 					</ContextMenuItem>
 				)}
 				<ContextMenuSeparator />
-				<ContextMenuItem onClick={closeAll}>Close all</ContextMenuItem>
+				<ContextMenuItem onClick={closeAll}>{t.tabs.closeAll}</ContextMenuItem>
 			</ContextMenuContent>
 		</ContextMenu>
 	);

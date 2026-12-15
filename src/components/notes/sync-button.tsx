@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { useTranslation } from '@/hooks/use-translation';
 import { getErrorMessage } from '@/lib/error-message';
 import { cn } from '@/lib/utils';
 import {
@@ -27,13 +28,6 @@ import {
 import { useNotesTree } from './notes-context';
 import { useSync } from './sync-context';
 
-const STATE_LABEL: Record<SyncState, string> = {
-	Clean: 'Synced',
-	LocalChanges: 'Local changes',
-	RemoteChanges: 'Remote changes',
-	Diverged: 'Diverged',
-};
-
 const STATE_CLASS: Record<SyncState, string> = {
 	Clean: '',
 	LocalChanges: 'border-yellow-900 bg-yellow-300 text-yellow-900 hover:bg-yellow-300',
@@ -44,6 +38,7 @@ const STATE_CLASS: Record<SyncState, string> = {
 const JUST_SYNCED_CLASS = 'border-green-900 bg-green-300 text-green-900 hover:bg-green-300';
 
 export function SyncButton() {
+	const { t } = useTranslation();
 	const { status, justSynced, refreshStatus } = useSync();
 	const { showError } = useNotesTree();
 	const [open, setOpen] = useState(false);
@@ -57,7 +52,7 @@ export function SyncButton() {
 			const data = await previewSync();
 			setPlan(data);
 		} catch {
-			showError("Couldn't reach the sync repository. Try again in a moment.");
+			showError(t.sync.unreachable);
 			setOpen(false);
 		} finally {
 			setLoadingPlan(false);
@@ -82,7 +77,7 @@ export function SyncButton() {
 		} catch (error) {
 			setApplying(false);
 			setOpen(false);
-			showError(getErrorMessage(error, 'Sync failed. Try again in a moment.'));
+			showError(getErrorMessage(error, t.sync.failed));
 			return;
 		}
 		setApplying(false);
@@ -94,25 +89,23 @@ export function SyncButton() {
 				await refreshStatus({ justSynced: true });
 				break;
 			case 'planExpired':
-				showError("The repository changed since the preview — here's the updated plan.");
+				showError(t.sync.planExpired);
 				await loadPlan();
 				break;
 			case 'conflict':
 				setOpen(false);
-				showError(
-					'Conflict between the hub and the repository. Resolve it in the repository and sync again.',
-				);
+				showError(t.sync.conflict);
 				break;
 			case 'gitFailure':
 				setOpen(false);
-				showError(result.detail || 'Sync failed. Try again in a moment.');
+				showError(result.detail || t.sync.failed);
 				break;
 		}
 	}
 
 	const state = justSynced ? null : (status?.state ?? 'Clean');
 	const buttonClass = justSynced ? JUST_SYNCED_CLASS : state ? STATE_CLASS[state] : '';
-	const label = justSynced ? 'Synced' : status ? STATE_LABEL[status.state] : 'Sync';
+	const label = justSynced ? t.sync.synced : status ? t.sync.states[status.state] : t.sync.button;
 
 	return (
 		<>
@@ -133,10 +126,10 @@ export function SyncButton() {
 					/>
 					<TooltipContent>
 						{status?.state === 'RemoteChanges' || status?.state === 'Diverged'
-							? `${status.incomingCommits} commit(s) to pull`
+							? t.sync.commitsToPull(status.incomingCommits)
 							: status?.state === 'LocalChanges'
-								? `${status.localChanges} file(s) to push`
-								: 'Repository is in sync'}
+								? t.sync.filesToPush(status.localChanges)
+								: t.sync.inSync}
 					</TooltipContent>
 				</Tooltip>
 
@@ -145,34 +138,34 @@ export function SyncButton() {
 						render={
 							<Link
 								href='/notes/history'
-								aria-label='Sync history'
+								aria-label={t.sync.history}
 								className='rounded p-1.5 hover:bg-accent'
 							>
 								<HistoryIcon className='size-4' />
 							</Link>
 						}
 					/>
-					<TooltipContent>Sync history</TooltipContent>
+					<TooltipContent>{t.sync.history}</TooltipContent>
 				</Tooltip>
 			</div>
 
 			<AlertDialog open={open} onOpenChange={setOpen}>
 				<AlertDialogContent>
 					<AlertDialogHeader>
-						<AlertDialogTitle>Sync with the notes repository</AlertDialogTitle>
+						<AlertDialogTitle>{t.sync.dialogTitle}</AlertDialogTitle>
 						<AlertDialogDescription>
 							{loadingPlan || !plan
-								? 'Loading the sync plan...'
+								? t.sync.loadingPlan
 								: plan.state === 'Clean'
-									? 'Nothing to sync.'
-									: `${plan.filesChanged} file(s), +${plan.insertions}/-${plan.deletions} lines.`}
+									? t.sync.nothingToSync
+									: t.sync.planSummary(plan.filesChanged, plan.insertions, plan.deletions)}
 						</AlertDialogDescription>
 					</AlertDialogHeader>
 
 					{plan && !loadingPlan && (
 						<div className='max-h-64 space-y-3 overflow-y-auto text-sm'>
 							<div>
-								<p className='mb-1 font-medium'>Commands</p>
+								<p className='mb-1 font-medium'>{t.sync.commands}</p>
 								<pre className='whitespace-pre-wrap rounded border-2 bg-muted p-2 text-xs'>
 									{plan.commands.join('\n')}
 								</pre>
@@ -180,7 +173,7 @@ export function SyncButton() {
 
 							{plan.commitMessage && (
 								<div>
-									<p className='mb-1 font-medium'>Commit message</p>
+									<p className='mb-1 font-medium'>{t.sync.commitMessage}</p>
 									<pre className='whitespace-pre-wrap rounded border-2 bg-muted p-2 text-xs'>
 										{plan.commitMessage}
 									</pre>
@@ -189,13 +182,14 @@ export function SyncButton() {
 
 							{plan.changes.length > 0 && (
 								<div>
-									<p className='mb-1 font-medium'>Files</p>
+									<p className='mb-1 font-medium'>{t.sync.files}</p>
 									<ul className='space-y-0.5'>
 										{plan.changes.map((change) => (
 											<li key={change.path} className='flex justify-between gap-2 text-xs'>
 												<span className='truncate'>{change.path}</span>
 												<span className='shrink-0 text-muted-foreground'>
-													{change.changeType} +{change.insertions}/-{change.deletions}
+													{t.sync.changeTypes[change.changeType]} +{change.insertions}/-
+													{change.deletions}
 												</span>
 											</li>
 										))}
@@ -206,12 +200,12 @@ export function SyncButton() {
 					)}
 
 					<AlertDialogFooter>
-						<AlertDialogCancel disabled={applying}>Cancel</AlertDialogCancel>
+						<AlertDialogCancel disabled={applying}>{t.common.cancel}</AlertDialogCancel>
 						<AlertDialogAction
 							onClick={handleConfirm}
 							disabled={loadingPlan || applying || !plan || plan.state === 'Clean'}
 						>
-							{applying ? 'Syncing...' : 'Continue'}
+							{applying ? t.sync.syncing : t.sync.confirm}
 						</AlertDialogAction>
 					</AlertDialogFooter>
 				</AlertDialogContent>

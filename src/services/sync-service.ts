@@ -1,4 +1,5 @@
-import { apiClient } from '@/lib/api-client';
+import { apiClient, translateProblem } from '@/lib/api-client';
+import { getMessages } from '@/lib/i18n';
 
 export type SyncState = 'Clean' | 'LocalChanges' | 'RemoteChanges' | 'Diverged';
 
@@ -42,7 +43,7 @@ export type SyncCommitDetail = SyncCommitSummary & {
 	authorName: string;
 	files: {
 		path: string;
-		changeType: string;
+		changeType: SyncFileChange['changeType'];
 		noteId: string | null;
 		content: string;
 		insertions: number;
@@ -88,7 +89,7 @@ export async function applySync(fingerprint: string): Promise<ApplySyncResult> {
 	if (response.status < 200 || response.status >= 300) {
 		return {
 			kind: 'gitFailure',
-			detail: response.data?.detail ?? response.data?.title ?? 'Sync failed.',
+			detail: translateProblem(response.data) ?? getMessages().sync.failed,
 		};
 	}
 

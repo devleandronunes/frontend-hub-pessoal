@@ -22,13 +22,20 @@ test('cria uma nota, sincroniza e a encontra no histórico', async ({ page }) =>
 	await page.getByRole('button', { name: /Local changes|Sync|Remote changes|Diverged/ }).click();
 
 	await expect(page.getByText('Loading the sync plan...')).toBeHidden({ timeout: 10000 });
+	// O diálogo fecha no clique: o histórico só tem o commit depois da resposta do apply.
+	const applied = page.waitForResponse('**/sync/apply', { timeout: 15000 });
 	await page.getByRole('button', { name: 'Continue' }).click();
+	await applied;
 
 	await expect(page.getByRole('button', { name: /Synced|Sync/ })).toBeVisible({ timeout: 15000 });
 
 	await page.goto('/notes/history');
 	await expect(page.getByText('Sync history')).toBeVisible();
-	await expect(page.getByText(title, { exact: false })).toBeVisible();
+	// Com várias mudanças pendentes o título não vai na mensagem do commit: a nota é procurada na
+	// lista de arquivos do commit mais recente.
+	const latest = page.getByRole('listitem').first();
+	await latest.getByRole('button').click();
+	await expect(latest.getByText(`${title}.md`)).toBeVisible();
 });
 
 //========================================

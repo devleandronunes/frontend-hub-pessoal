@@ -32,6 +32,7 @@ import {
 	ContextMenuTrigger,
 } from '@/components/ui/context-menu';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { useTranslation } from '@/hooks/use-translation';
 import { getErrorMessage } from '@/lib/error-message';
 import { cn } from '@/lib/utils';
 import {
@@ -55,6 +56,7 @@ import { type DragItem, TreeDndProvider, TreeRoot, useTreeItem } from './tree-dn
 type Creating = { parentId: string | null; type: 'note' | 'folder' } | null;
 
 export function NoteTree() {
+	const { t } = useTranslation();
 	const { tree, refreshTree, showError } = useNotesTree();
 	const { refreshStatus } = useSync();
 
@@ -69,7 +71,7 @@ export function NoteTree() {
 			void refreshStatus();
 			return true;
 		} catch (error) {
-			showError(getErrorMessage(error, "Couldn't move the item."));
+			showError(getErrorMessage(error, t.tree.moveFailed));
 			return false;
 		}
 	}
@@ -84,6 +86,7 @@ export function NoteTree() {
 }
 
 function NoteTreeContent() {
+	const { t } = useTranslation();
 	const { tree, refreshTree, showError } = useNotesTree();
 	const { refreshStatus } = useSync();
 	const { pinTab } = useNoteTabs();
@@ -119,7 +122,7 @@ function NoteTreeContent() {
 			showError(
 				getErrorMessage(
 					error,
-					creating.type === 'note' ? "Couldn't create the note." : "Couldn't create the folder.",
+					creating.type === 'note' ? t.tree.createNoteFailed : t.tree.createFolderFailed,
 				),
 			);
 		}
@@ -135,7 +138,7 @@ function NoteTreeContent() {
 			await refreshTree();
 			void refreshStatus();
 		} catch (error) {
-			showError(getErrorMessage(error, "Couldn't rename the item."));
+			showError(getErrorMessage(error, t.tree.renameFailed));
 		}
 	}
 
@@ -152,7 +155,7 @@ function NoteTreeContent() {
 			await refreshTree();
 			void refreshStatus();
 		} catch (error) {
-			showError(getErrorMessage(error, "Couldn't delete the item."));
+			showError(getErrorMessage(error, t.tree.deleteFailed));
 		}
 	}
 
@@ -160,7 +163,7 @@ function NoteTreeContent() {
 		<TreeRoot>
 			<div className='flex items-center justify-between px-1'>
 				<span className='font-medium text-muted-foreground text-xs uppercase tracking-wide'>
-					Notes
+					{t.tree.title}
 				</span>
 				<div className='flex gap-1'>
 					<Tooltip>
@@ -168,7 +171,7 @@ function NoteTreeContent() {
 							render={
 								<button
 									type='button'
-									aria-label='New note'
+									aria-label={t.tree.newNote}
 									onClick={() => setCreating({ parentId: null, type: 'note' })}
 									className='rounded p-1 hover:bg-accent'
 								>
@@ -176,14 +179,14 @@ function NoteTreeContent() {
 								</button>
 							}
 						/>
-						<TooltipContent>New note</TooltipContent>
+						<TooltipContent>{t.tree.newNote}</TooltipContent>
 					</Tooltip>
 					<Tooltip>
 						<TooltipTrigger
 							render={
 								<button
 									type='button'
-									aria-label='New folder'
+									aria-label={t.tree.newFolder}
 									onClick={() => setCreating({ parentId: null, type: 'folder' })}
 									className='rounded p-1 hover:bg-accent'
 								>
@@ -191,7 +194,7 @@ function NoteTreeContent() {
 								</button>
 							}
 						/>
-						<TooltipContent>New folder</TooltipContent>
+						<TooltipContent>{t.tree.newFolder}</TooltipContent>
 					</Tooltip>
 				</div>
 			</div>
@@ -229,6 +232,7 @@ function InlineInput({
 	depth: number;
 	defaultValue?: string;
 }) {
+	const { t } = useTranslation();
 	const [value, setValue] = useState(defaultValue);
 	// O Enter dispara onSubmit e, no mesmo instante, o input desmonta (o pai sai do modo de
 	// criação). Perder o foco em um elemento removido do DOM dispara blur, que chamaria onSubmit
@@ -260,7 +264,7 @@ function InlineInput({
 	return (
 		<input
 			ref={inputRef}
-			aria-label='Name'
+			aria-label={t.tree.name}
 			value={value}
 			onChange={(e) => setValue(e.target.value)}
 			onKeyDown={(e) => {
@@ -299,6 +303,7 @@ function TreeNode({
 	onRename: (id: string, type: 'note' | 'folder', name: string) => void;
 	onDelete: (id: string, type: 'note' | 'folder') => void;
 }) {
+	const { t } = useTranslation();
 	const { isOpen, setOpen } = useOpenFolders();
 	const expanded = isOpen(node.id);
 	const [editing, setEditing] = useState(false);
@@ -329,12 +334,12 @@ function TreeNode({
 			<AlertDialogContent size='sm'>
 				<AlertDialogHeader>
 					<AlertDialogTitle>
-						Delete {node.type === 'folder' ? 'this folder' : 'this note'}?
+						{node.type === 'folder' ? t.tree.deleteFolderTitle : t.tree.deleteNoteTitle}
 					</AlertDialogTitle>
-					<AlertDialogDescription>This action can&apos;t be undone.</AlertDialogDescription>
+					<AlertDialogDescription>{t.tree.deleteWarning}</AlertDialogDescription>
 				</AlertDialogHeader>
 				<AlertDialogFooter>
-					<AlertDialogCancel>Cancel</AlertDialogCancel>
+					<AlertDialogCancel>{t.common.cancel}</AlertDialogCancel>
 					<AlertDialogAction
 						variant='destructive'
 						onClick={() => {
@@ -342,7 +347,7 @@ function TreeNode({
 							setConfirmDeleteOpen(false);
 						}}
 					>
-						Delete
+						{t.common.delete}
 					</AlertDialogAction>
 				</AlertDialogFooter>
 			</AlertDialogContent>
@@ -407,7 +412,7 @@ function TreeNode({
 								onStartCreate({ parentId: node.id, type: 'note' });
 							}}
 						>
-							<FilePlusIcon /> New note
+							<FilePlusIcon /> {t.tree.newNote}
 						</ContextMenuItem>
 						<ContextMenuItem
 							onClick={() => {
@@ -415,14 +420,14 @@ function TreeNode({
 								onStartCreate({ parentId: node.id, type: 'folder' });
 							}}
 						>
-							<FolderPlusIcon /> New folder
+							<FolderPlusIcon /> {t.tree.newFolder}
 						</ContextMenuItem>
 						<ContextMenuSeparator />
 						<ContextMenuItem onClick={() => setEditing(true)}>
-							<PencilIcon /> Rename
+							<PencilIcon /> {t.common.rename}
 						</ContextMenuItem>
 						<ContextMenuItem variant='destructive' onClick={() => setConfirmDeleteOpen(true)}>
-							<Trash2Icon /> Delete
+							<Trash2Icon /> {t.common.delete}
 						</ContextMenuItem>
 					</ContextMenuContent>
 				</ContextMenu>
@@ -483,7 +488,7 @@ function TreeNode({
 					{noteGroup && (
 						<span
 							role='img'
-							aria-label={`Tab group ${noteGroup.name}`}
+							aria-label={t.tree.tabGroup(noteGroup.name)}
 							title={noteGroup.name}
 							className={cn(
 								'ml-auto size-2 shrink-0 rounded-full border border-border',
@@ -495,10 +500,10 @@ function TreeNode({
 
 				<ContextMenuContent>
 					<ContextMenuItem onClick={() => setEditing(true)}>
-						<PencilIcon /> Rename
+						<PencilIcon /> {t.common.rename}
 					</ContextMenuItem>
 					<ContextMenuItem variant='destructive' onClick={() => setConfirmDeleteOpen(true)}>
-						<Trash2Icon /> Delete
+						<Trash2Icon /> {t.common.delete}
 					</ContextMenuItem>
 				</ContextMenuContent>
 			</ContextMenu>

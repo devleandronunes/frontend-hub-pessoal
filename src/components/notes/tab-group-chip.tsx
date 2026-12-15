@@ -9,6 +9,7 @@ import { TAB_GROUP_COLORS, tabGroupColor } from '@/components/notes/tab-group-co
 import { type TabGroup, useNoteTabs } from '@/components/notes/tabs-context';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent } from '@/components/ui/popover';
+import { useTranslation } from '@/hooks/use-translation';
 import { getErrorMessage } from '@/lib/error-message';
 import { cn } from '@/lib/utils';
 import { createNote } from '@/services/notes-service';
@@ -17,6 +18,7 @@ const actionClassName =
 	'flex items-center gap-2 rounded px-2 py-1.5 text-left text-sm hover:bg-accent [&_svg]:size-4 [&_svg]:shrink-0';
 
 export function TabGroupChip({ group, count }: { group: TabGroup; count: number }) {
+	const { t } = useTranslation();
 	const { toggleGroup, updateGroup, ungroup, closeGroup, pinTab, addToGroup } = useNoteTabs();
 	const { refreshTree, showError } = useNotesTree();
 	const { refreshStatus } = useSync();
@@ -48,7 +50,7 @@ export function TabGroupChip({ group, count }: { group: TabGroup; count: number 
 			void refreshStatus();
 			router.push(`/notes/${note.id}`);
 		} catch (error) {
-			showError(getErrorMessage(error, "Couldn't create the note."));
+			showError(getErrorMessage(error, t.tree.createNoteFailed));
 		}
 	}
 
@@ -70,7 +72,7 @@ export function TabGroupChip({ group, count }: { group: TabGroup; count: number 
 					color.bg,
 				)}
 			>
-				<span className='max-w-32 truncate'>{group.name || 'Unnamed'}</span>
+				<span className='max-w-32 truncate'>{group.name || t.tabs.unnamed}</span>
 				{group.collapsed && (
 					<>
 						<span className='font-medium text-xs'>{count}</span>
@@ -83,7 +85,7 @@ export function TabGroupChip({ group, count }: { group: TabGroup; count: number 
 				<PopoverContent anchor={anchorRef}>
 					<div className='flex flex-col gap-3'>
 						<Input
-							aria-label='Group name'
+							aria-label={t.tabs.groupName}
 							value={group.name}
 							onChange={(event) => updateGroup(group.id, { name: event.target.value })}
 							onKeyDown={(event) => {
@@ -93,14 +95,14 @@ export function TabGroupChip({ group, count }: { group: TabGroup; count: number 
 							}}
 						/>
 
-						<fieldset aria-label='Group color' className='m-0 flex gap-2 border-0 p-0'>
+						<fieldset aria-label={t.tabs.groupColor} className='m-0 flex gap-2 border-0 p-0'>
 							{TAB_GROUP_COLORS.map((option) => {
 								const selected = option.id === group.color;
 								return (
 									<button
 										key={option.id}
 										type='button'
-										aria-label={option.label}
+										aria-label={t.tabs.colors[option.id]}
 										aria-pressed={selected}
 										onClick={() => updateGroup(group.id, { color: option.id })}
 										className={cn(
@@ -118,8 +120,8 @@ export function TabGroupChip({ group, count }: { group: TabGroup; count: number 
 						<div className='flex flex-col'>
 							{naming ? (
 								<Input
-									aria-label='New note name'
-									placeholder='Note name'
+									aria-label={t.tabs.newNoteName}
+									placeholder={t.tabs.noteNamePlaceholder}
 									autoFocus
 									onKeyDown={(event) => {
 										if (event.key === 'Enter') {
@@ -129,7 +131,7 @@ export function TabGroupChip({ group, count }: { group: TabGroup; count: number 
 								/>
 							) : (
 								<button type='button' className={actionClassName} onClick={() => setNaming(true)}>
-									<PlusIcon /> New note in group
+									<PlusIcon /> {t.tabs.newNoteInGroup}
 								</button>
 							)}
 							<button
@@ -140,7 +142,7 @@ export function TabGroupChip({ group, count }: { group: TabGroup; count: number 
 									ungroup(group.id);
 								}}
 							>
-								<SplitIcon /> Ungroup
+								<SplitIcon /> {t.tabs.ungroup}
 							</button>
 							<button
 								type='button'
@@ -150,7 +152,7 @@ export function TabGroupChip({ group, count }: { group: TabGroup; count: number 
 									closeGroup(group.id);
 								}}
 							>
-								<Trash2Icon /> Close group
+								<Trash2Icon /> {t.tabs.closeGroup}
 							</button>
 						</div>
 					</div>
