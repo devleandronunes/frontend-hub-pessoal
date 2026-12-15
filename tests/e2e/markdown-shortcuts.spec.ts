@@ -43,7 +43,7 @@ async function expectCaret(field: Locator, position: number) {
 // and the caret lands between them.
 //========================================
 
-test('wraps the selection in bold, italic, code and strikethrough and toggles it back', async ({
+test('envolve a seleção em negrito, itálico, código e tachado e desfaz ao repetir', async ({
 	page,
 }) => {
 	const field = await write(page, 'texto');
@@ -79,7 +79,7 @@ test('wraps the selection in bold, italic, code and strikethrough and toggles it
 // and the block fences the selected lines.
 //========================================
 
-test('inserts a link, changes the heading level and fences a code block', async ({ page }) => {
+test('insere um link, muda o nível do título e cerca um bloco de código', async ({ page }) => {
 	const field = await write(page, 'site');
 	await field.press('ControlOrMeta+A');
 	await field.press('ControlOrMeta+K');
@@ -108,7 +108,7 @@ test('inserts a link, changes the heading level and fences a code block', async 
 // the list.
 //========================================
 
-test('continues lists with Enter and ends them on an empty item', async ({ page }) => {
+test('continua listas com Enter e as encerra em um item vazio', async ({ page }) => {
 	const field = await write(page, '- um');
 	await field.press('Enter');
 	await page.keyboard.type('dois');
@@ -135,9 +135,7 @@ test('continues lists with Enter and ends them on an empty item', async ({ page 
 // Tab moves the focus out of the editor.
 //========================================
 
-test('indents with Tab, outdents with Shift+Tab and lets Escape free the focus', async ({
-	page,
-}) => {
+test('indenta com Tab, recua com Shift+Tab e libera o foco com Escape', async ({ page }) => {
 	const field = await write(page, '- item');
 	await field.press('Tab');
 	await expect(field).toHaveValue('  - item');
@@ -164,7 +162,7 @@ test('indents with Tab, outdents with Shift+Tab and lets Escape free the focus',
 // line, and adding Shift duplicates it.
 //========================================
 
-test('moves and duplicates lines with the arrow keys', async ({ page }) => {
+test('move e duplica linhas com as setas', async ({ page }) => {
 	const field = await write(page, 'a\nb\nc', [2, 2]);
 	await field.press('Alt+ArrowUp');
 	await expect(field).toHaveValue('b\na\nc');
@@ -185,7 +183,7 @@ test('moves and duplicates lines with the arrow keys', async ({ page }) => {
 // selection gets surrounded.
 //========================================
 
-test('closes pairs, steps over the closer and surrounds the selection', async ({ page }) => {
+test('fecha pares, pula o fechamento e envolve a seleção', async ({ page }) => {
 	const field = await write(page, '');
 	await field.press('(');
 	await expect(field).toHaveValue('()');
@@ -213,7 +211,7 @@ test('closes pairs, steps over the closer and surrounds the selection', async ({
 // back in a single step.
 //========================================
 
-test('undoes a shortcut in one step', async ({ page }) => {
+test('desfaz um atalho em um único passo', async ({ page }) => {
 	const field = await write(page, 'texto');
 	await field.press('ControlOrMeta+A');
 	await field.press('ControlOrMeta+B');

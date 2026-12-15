@@ -50,7 +50,7 @@ const TreeDndContext = createContext<TreeDndState | null>(null);
 function useTreeDnd() {
 	const context = useContext(TreeDndContext);
 	if (!context) {
-		throw new Error('useTreeDnd must be used inside TreeDndProvider');
+		throw new Error('useTreeDnd deve ser usado dentro de TreeDndProvider');
 	}
 	return context;
 }

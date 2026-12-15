@@ -13,7 +13,7 @@ test.beforeEach(async ({ page }) => {
 // .md download.
 //========================================
 
-test('pins, duplicates, and exports a note', async ({ page }) => {
+test('fixa, duplica e exporta uma nota', async ({ page }) => {
 	const title = uniqueTitle('Nota com ações');
 
 	await page.getByRole('button', { name: 'New note' }).click();
@@ -42,7 +42,7 @@ test('pins, duplicates, and exports a note', async ({ page }) => {
 // escapes to the browser.
 //========================================
 
-test('opening a note that does not exist shows a message without errors', async ({ page }) => {
+test('abrir uma nota que não existe mostra uma mensagem sem erros', async ({ page }) => {
 	const pageErrors: string[] = [];
 	page.on('pageerror', (error) => pageErrors.push(error.message));
 
@@ -60,7 +60,7 @@ test('opening a note that does not exist shows a message without errors', async 
 // message instead of a silent failure.
 //========================================
 
-test('shows a message when pinning a note fails', async ({ page }) => {
+test('mostra uma mensagem quando fixar a nota falha', async ({ page }) => {
 	const pageErrors: string[] = [];
 	page.on('pageerror', (error) => pageErrors.push(error.message));
 

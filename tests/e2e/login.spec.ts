@@ -9,7 +9,7 @@ import { E2E_USERNAME, login } from './helpers';
 // the tree ready ("New note" visible).
 //========================================
 
-test('login with valid credentials opens the notes app', async ({ page }) => {
+test('login com credenciais válidas abre o app de notas', async ({ page }) => {
 	await login(page);
 
 	await expect(page).toHaveURL('/notes');
@@ -23,7 +23,7 @@ test('login with valid credentials opens the notes app', async ({ page }) => {
 // user on /login.
 //========================================
 
-test('login with wrong password shows an error and stays on the page', async ({ page }) => {
+test('login com senha errada mostra um erro e permanece na página', async ({ page }) => {
 	await page.goto('/login');
 	await page.getByLabel('Username').fill(E2E_USERNAME || 'dev-user');
 	await page.getByLabel('Password').fill('senha-certamente-errada');
@@ -40,11 +40,11 @@ test('login with wrong password shows an error and stays on the page', async ({ 
 // instead of blaming the credentials.
 //========================================
 
-test('login with the API unreachable shows a connection error', async ({ page }) => {
+test('login com a API fora do ar mostra um erro de conexão', async ({ page }) => {
 	await page.route('**/auth/login', (route) => route.abort());
 	await page.goto('/login');
 	await page.getByLabel('Username').fill(E2E_USERNAME || 'dev-user');
-	await page.getByLabel('Password').fill('any-password');
+	await page.getByLabel('Password').fill('senha-qualquer');
 	await page.getByRole('button', { name: 'Login' }).click();
 
 	await expect(
@@ -61,7 +61,7 @@ test('login with the API unreachable shows a connection error', async ({ page })
 // the experience.
 //========================================
 
-test('login screen has no serious a11y violations', async ({ page }) => {
+test('tela de login não tem violações graves de acessibilidade', async ({ page }) => {
 	await page.goto('/login');
 
 	const results = await new AxeBuilder({ page }).analyze();

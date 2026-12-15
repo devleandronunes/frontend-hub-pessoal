@@ -1,15 +1,15 @@
 import type { Page } from '@playwright/test';
 
-// No mocks in the frontend: the specs log in against the real dev backend, so the credentials are
-// the seed user's, configured locally with `dotnet user-secrets` (Auth:SeedUsername and
-// Auth:SeedPassword) and passed through environment variables so they are never hardcoded.
+// Sem mocks no frontend: os specs fazem login no backend de dev, com o usuário de seed
+// configurado por `dotnet user-secrets` (Auth:SeedUsername e Auth:SeedPassword) e passado por
+// variáveis de ambiente, para nunca ficar no código.
 export const E2E_USERNAME = process.env.E2E_USERNAME ?? '';
 export const E2E_PASSWORD = process.env.E2E_PASSWORD ?? '';
 
 export async function login(page: Page) {
 	if (!E2E_USERNAME || !E2E_PASSWORD) {
 		throw new Error(
-			"Set E2E_USERNAME and E2E_PASSWORD to the dev seed user's credentials before running the E2E tests.",
+			'Defina E2E_USERNAME e E2E_PASSWORD com as credenciais do usuário de seed antes de rodar os testes E2E.',
 		);
 	}
 
