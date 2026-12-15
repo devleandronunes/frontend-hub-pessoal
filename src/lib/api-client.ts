@@ -3,9 +3,6 @@ import { getToken } from '@/lib/auth-token';
 import { type ApiErrorCode, getMessages } from '@/lib/i18n';
 
 type ProblemBody = {
-	title?: string;
-	detail?: string;
-	errors?: Record<string, string[]>;
 	code?: ApiErrorCode;
 };
 
@@ -36,7 +33,8 @@ apiClient.interceptors.response.use(
 	(error: unknown) => Promise.reject(toApiError(error)),
 );
 
-// A API responde em pt-BR; o `code` é o que permite mostrar a mensagem no idioma escolhido.
+// A API responde em pt-BR e o texto dela nunca vai para a tela: a mensagem sai das traduções, pelo
+// `code` ou pelo status.
 export function translateProblem(body: ProblemBody | null | undefined) {
 	return body?.code ? getMessages().apiErrors[body.code] : undefined;
 }
@@ -66,13 +64,6 @@ function toApiError(error: unknown) {
 
 	const body: ProblemBody | null =
 		typeof data === 'object' && data !== null && !(data instanceof Blob) ? data : null;
-	const firstValidationError = body?.errors ? Object.values(body.errors).flat()[0] : undefined;
 
-	return new ApiError(
-		translateProblem(body) ??
-			body?.detail ??
-			firstValidationError ??
-			getMessages().errors.requestFailed(status),
-		status,
-	);
+	return new ApiError(translateProblem(body) ?? getMessages().errors.requestFailed(status), status);
 }

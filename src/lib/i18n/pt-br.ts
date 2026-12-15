@@ -189,5 +189,6 @@ export const PT_BR: Messages = {
 		internal_error: 'Ocorreu um erro inesperado. Tente novamente mais tarde.',
 		MaximumLengthValidator: 'O texto é longo demais.',
 		NotEmptyValidator: 'Preencha os campos obrigatórios.',
+		PredicateValidator: 'O conteúdo não está em um formato válido.',
 	},
 };

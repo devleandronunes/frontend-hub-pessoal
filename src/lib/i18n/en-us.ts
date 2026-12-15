@@ -9,7 +9,8 @@ export type ApiErrorCode =
 	| 'note_title_taken_in_target'
 	| 'internal_error'
 	| 'MaximumLengthValidator'
-	| 'NotEmptyValidator';
+	| 'NotEmptyValidator'
+	| 'PredicateValidator';
 
 export const EN_US = {
 	common: {
@@ -196,6 +197,9 @@ export const EN_US = {
 		note_title_taken: 'A note with this title already exists in the same folder.',
 		note_title_taken_in_target: 'A note with this title already exists in the target folder.',
 		internal_error: 'An unexpected error occurred. Try again later.',
+		MaximumLengthValidator: 'The text is too long.',
+		NotEmptyValidator: 'Fill in the required fields.',
+		PredicateValidator: 'The content is not in a valid format.',
 	} as Partial<Record<ApiErrorCode, string>>,
 };
 

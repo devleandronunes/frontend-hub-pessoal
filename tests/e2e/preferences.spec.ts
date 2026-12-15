@@ -63,3 +63,24 @@ test('mostra em português o erro devolvido pela API', async ({ page }) => {
 
 	await expect(page.getByText('Já existe uma nota com este título na mesma pasta.')).toBeVisible();
 });
+
+test('não mostra o texto da API quando o erro vem sem código conhecido', async ({ page }) => {
+	await login(page);
+	await page.route('**/notes', (route) =>
+		route.request().method() === 'POST'
+			? route.fulfill({
+					status: 500,
+					contentType: 'application/problem+json',
+					headers: { 'access-control-allow-origin': '*' },
+					body: JSON.stringify({ title: 'Erro interno do servidor', detail: 'Falha no banco.' }),
+				})
+			: route.fallback(),
+	);
+
+	await page.getByRole('button', { name: 'New note' }).click();
+	await page.getByLabel('Name', { exact: true }).fill('Nota com falha');
+	await page.keyboard.press('Enter');
+
+	await expect(page.getByText('Request failed (500).')).toBeVisible();
+	await expect(page.getByText('Falha no banco.')).toHaveCount(0);
+});
