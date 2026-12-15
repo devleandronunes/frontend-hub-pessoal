@@ -5,12 +5,14 @@ import { useEffect, useState } from 'react';
 import { type ApiStatus, AppSidebar } from '@/components/shell/app-sidebar';
 import { Spinner } from '@/components/ui/spinner';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { useTranslation } from '@/hooks/use-translation';
 import { clearToken, getToken } from '@/lib/auth-token';
 import { getMe } from '@/services/auth-service';
 import { getHealth } from '@/services/health-service';
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
 	const router = useRouter();
+	const { t } = useTranslation();
 	const [authStatus, setAuthStatus] = useState<'checking' | 'ok'>('checking');
 	const [username, setUsername] = useState<string | null>(null);
 	const [apiStatus, setApiStatus] = useState<ApiStatus>('loading');
@@ -50,7 +52,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 	if (authStatus === 'checking') {
 		return (
 			<main className='flex min-h-screen items-center justify-center'>
-				<Spinner className='size-8' />
+				<Spinner className='size-8' aria-label={t.common.loading} />
 			</main>
 		);
 	}

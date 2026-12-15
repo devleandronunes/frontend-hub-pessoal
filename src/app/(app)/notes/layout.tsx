@@ -10,8 +10,10 @@ import { NoteTabsProvider } from '@/components/notes/tabs-context';
 import { Alert, AlertAction, AlertDescription } from '@/components/ui/alert';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { usePersistentBoolean } from '@/hooks/use-persistent-boolean';
+import { useTranslation } from '@/hooks/use-translation';
 
 export default function NotesLayout({ children }: { children: React.ReactNode }) {
+	const { t } = useTranslation();
 	const [sidebarOpen, setSidebarOpen] = usePersistentBoolean(
 		'hub-pessoal:notes-sidebar-open',
 		true,
@@ -37,7 +39,7 @@ export default function NotesLayout({ children }: { children: React.ReactNode })
 												<button
 													type='button'
 													onClick={() => setSidebarOpen((v) => !v)}
-													aria-label={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
+													aria-label={sidebarOpen ? t.sidebar.collapse : t.sidebar.expand}
 													className='rounded p-1.5 hover:bg-accent'
 												>
 													{sidebarOpen ? (
@@ -49,7 +51,7 @@ export default function NotesLayout({ children }: { children: React.ReactNode })
 											}
 										/>
 										<TooltipContent>
-											{sidebarOpen ? 'Minimize sidebar' : 'Show sidebar'}
+											{sidebarOpen ? t.sidebar.minimize : t.sidebar.show}
 										</TooltipContent>
 									</Tooltip>
 
@@ -72,6 +74,7 @@ export default function NotesLayout({ children }: { children: React.ReactNode })
 
 function ErrorToast() {
 	const { error, dismissError } = useNotesTree();
+	const { t } = useTranslation();
 
 	if (!error) {
 		return null;
@@ -82,7 +85,7 @@ function ErrorToast() {
 			<Alert status='error' className='text-xs shadow-lg'>
 				<AlertDescription>{error}</AlertDescription>
 				<AlertAction>
-					<button type='button' onClick={dismissError}>
+					<button type='button' aria-label={t.common.dismiss} onClick={dismissError}>
 						<XIcon className='size-3.5' />
 					</button>
 				</AlertAction>

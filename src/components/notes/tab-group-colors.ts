@@ -1,11 +1,11 @@
 // Class names are spelled out in full so Tailwind can see them.
 export const TAB_GROUP_COLORS = [
-	{ id: 'yellow', label: 'Yellow', bg: 'bg-supernova-300', bar: 'border-t-supernova-300' },
-	{ id: 'amber', label: 'Amber', bg: 'bg-supernova-500', bar: 'border-t-supernova-500' },
-	{ id: 'orange', label: 'Orange', bg: 'bg-supernova-600', bar: 'border-t-supernova-600' },
-	{ id: 'lemon', label: 'Lemon', bg: 'bg-ripe-lemon-200', bar: 'border-t-ripe-lemon-200' },
-	{ id: 'silver', label: 'Silver', bg: 'bg-tuatara-300', bar: 'border-t-tuatara-300' },
-	{ id: 'graphite', label: 'Graphite', bg: 'bg-tuatara-500', bar: 'border-t-tuatara-500' },
+	{ id: 'yellow', bg: 'bg-supernova-300', bar: 'border-t-supernova-300' },
+	{ id: 'amber', bg: 'bg-supernova-500', bar: 'border-t-supernova-500' },
+	{ id: 'orange', bg: 'bg-supernova-600', bar: 'border-t-supernova-600' },
+	{ id: 'lemon', bg: 'bg-ripe-lemon-200', bar: 'border-t-ripe-lemon-200' },
+	{ id: 'silver', bg: 'bg-tuatara-300', bar: 'border-t-tuatara-300' },
+	{ id: 'graphite', bg: 'bg-tuatara-500', bar: 'border-t-tuatara-500' },
 ] as const;
 
 export type TabGroupColor = (typeof TAB_GROUP_COLORS)[number]['id'];

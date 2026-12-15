@@ -34,7 +34,14 @@ Construído em **Next.js 16** (App Router) + **React 19** + **TypeScript**, esti
 - **Login** — autenticação contra a API, token guardado no cliente, sem cadastro público.
 - **Árvore de notas e pastas** — criar, renomear, mover, apagar (bloqueado se a pasta não estiver vazia), fixar nota, duplicar, exportar `.md`.
 - **Editor** — alternância entre modo de edição (markdown puro) e preview renderizado, com auto-save após pausa na digitação.
+- **Tema e idioma** — claro ou escuro, inglês ou português, com a escolha lembrada.
 - **Sincronização** — botão de sync com estado visual (sincronizado, mudanças locais, mudanças remotas, divergente), dialog de confirmação mostrando o plano antes de aplicar, e uma tela de histórico de commits.
+
+## Tema e idioma
+
+O padrão é **tema escuro** e **en-US**. Os dois botões do rodapé da barra lateral (e do canto da tela de login) trocam para o tema claro e para pt-BR; a escolha fica no `localStorage` (`hub-pessoal:theme` e `hub-pessoal:locale`).
+
+Os textos de tela ficam em `src/lib/i18n/`: `en-us.ts` é a referência e `pt-br.ts` precisa ter as mesmas chaves (o `tsc` cobra). Os erros da API chegam em inglês com um `code`, que o frontend usa para mostrar a mensagem no idioma escolhido.
 
 ## Fluxo do sistema — Notes
 
