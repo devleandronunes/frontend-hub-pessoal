@@ -44,7 +44,7 @@ test('login com a API fora do ar mostra um erro de conexão', async ({ page }) =
 	await page.route('**/auth/login', (route) => route.abort());
 	await page.goto('/login');
 	await page.getByLabel('Username').fill(E2E_USERNAME || 'dev-user');
-	await page.getByLabel('Password').fill('any-password');
+	await page.getByLabel('Password').fill('senha-qualquer');
 	await page.getByRole('button', { name: 'Login' }).click();
 
 	await expect(
