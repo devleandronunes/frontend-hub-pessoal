@@ -16,8 +16,8 @@ const alertVariants = cva(
   ),
   {
     variants: {
-      // shadcn's variant axis (kept for API compatibility). `solid` is a RetroUI
-      // addition.
+      // Eixo de variantes do shadcn (mantido por compatibilidade de API). `solid` é uma adição
+      // do RetroUI.
       variant: {
         default:
           "border-border bg-background text-foreground *:data-[slot=alert-description]:text-muted-foreground",
@@ -26,7 +26,7 @@ const alertVariants = cva(
         solid:
           "border-border bg-foreground text-background *:data-[slot=alert-description]:text-background/80",
       },
-      // RetroUI status axis — additive; overrides the variant's colors when set.
+      // Eixo de status do RetroUI: aditivo, sobrepõe as cores da variante quando informado.
       status: {
         error:
           "border-red-900 bg-red-300 text-red-900 *:data-[slot=alert-description]:text-red-900/80",

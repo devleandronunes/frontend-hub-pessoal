@@ -230,10 +230,10 @@ function InlineInput({
 	defaultValue?: string;
 }) {
 	const [value, setValue] = useState(defaultValue);
-	// Enter fires onSubmit and, at the same moment, the input unmounts (the parent leaves the tree's
-	// "creating" mode). Losing focus on an element being removed from the DOM fires blur, which would
-	// call onSubmit again with the same value. This guard lets only the first call (Enter or Escape)
-	// propagate; a blur after that is a no-op.
+	// O Enter dispara onSubmit e, no mesmo instante, o input desmonta (o pai sai do modo de
+	// criação). Perder o foco em um elemento removido do DOM dispara blur, que chamaria onSubmit
+	// de novo com o mesmo valor. Esta trava deixa passar só a primeira chamada (Enter ou Escape);
+	// um blur depois dela não faz nada.
 	const settledRef = useRef(false);
 	const inputRef = useRef<HTMLInputElement>(null);
 

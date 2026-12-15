@@ -63,7 +63,7 @@ export function NotesTreeProvider({ children }: { children: ReactNode }) {
 export function useNotesTree() {
 	const context = useContext(NotesTreeContext);
 	if (!context) {
-		throw new Error('useNotesTree must be used inside NotesTreeProvider');
+		throw new Error('useNotesTree deve ser usado dentro de NotesTreeProvider');
 	}
 
 	return context;

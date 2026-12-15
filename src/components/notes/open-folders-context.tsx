@@ -72,7 +72,7 @@ export function OpenFoldersProvider({ children }: { children: ReactNode }) {
 export function useOpenFolders() {
 	const context = useContext(OpenFoldersContext);
 	if (!context) {
-		throw new Error('useOpenFolders must be used inside OpenFoldersProvider');
+		throw new Error('useOpenFolders deve ser usado dentro de OpenFoldersProvider');
 	}
 
 	return context;
