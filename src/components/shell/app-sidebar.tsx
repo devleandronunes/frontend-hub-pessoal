@@ -10,25 +10,25 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { PreferencesControls } from '@/components/shell/preferences-controls';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { usePersistentBoolean } from '@/hooks/use-persistent-boolean';
+import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 import packageJson from '../../../package.json';
 
-type Service = { id: string; label: string; href: string; icon: LucideIcon };
+type Service = { id: 'notes'; href: string; icon: LucideIcon };
 
-const services: Service[] = [
-	{ id: 'notes', label: 'Notes', href: '/notes', icon: NotebookTextIcon },
-];
+const services: Service[] = [{ id: 'notes', href: '/notes', icon: NotebookTextIcon }];
 
 export type ApiStatus = 'loading' | 'ok' | 'error';
 
-const apiStatusLabels: Record<ApiStatus, string> = {
-	loading: 'Checking API...',
-	ok: 'API online',
-	error: 'API offline',
-};
+const apiStatusKeys = {
+	loading: 'apiChecking',
+	ok: 'apiOnline',
+	error: 'apiOffline',
+} as const;
 
 const apiStatusDotClasses: Record<ApiStatus, string> = {
 	loading: 'bg-muted-foreground',
@@ -45,9 +45,11 @@ export function AppSidebar({
 	apiStatus: ApiStatus;
 	onLogout: () => void;
 }) {
+	const { t } = useTranslation();
 	const pathname = usePathname();
 	const [open, setOpen] = usePersistentBoolean('hub-pessoal:app-sidebar-open', true);
 	const activeService = services.find((service) => pathname.startsWith(service.href));
+	const apiStatusLabel = t.sidebar[apiStatusKeys[apiStatus]];
 
 	const toggle = (
 		<Tooltip>
@@ -56,7 +58,7 @@ export function AppSidebar({
 					<button
 						type='button'
 						onClick={() => setOpen((value) => !value)}
-						aria-label={open ? 'Minimize app sidebar' : 'Expand app sidebar'}
+						aria-label={open ? t.sidebar.minimizeApp : t.sidebar.expandApp}
 						className='rounded p-1.5 hover:bg-accent'
 					>
 						{open ? (
@@ -67,7 +69,7 @@ export function AppSidebar({
 					</button>
 				}
 			/>
-			<TooltipContent side='right'>{open ? 'Minimize sidebar' : 'Expand sidebar'}</TooltipContent>
+			<TooltipContent side='right'>{open ? t.sidebar.minimize : t.sidebar.expand}</TooltipContent>
 		</Tooltip>
 	);
 
@@ -78,12 +80,12 @@ export function AppSidebar({
 					{toggle}
 
 					<nav className='flex flex-col items-center gap-1'>
-						{activeService && <RailLink href='/' label='Home' icon={HouseIcon} />}
+						{activeService && <RailLink href='/' label={t.sidebar.home} icon={HouseIcon} />}
 						{services.map((service) => (
 							<RailLink
 								key={service.id}
 								href={service.href}
-								label={service.label}
+								label={t.sidebar[service.id]}
 								icon={service.icon}
 								active={service.id === activeService?.id}
 							/>
@@ -92,18 +94,19 @@ export function AppSidebar({
 				</div>
 
 				<div className='flex flex-col items-center gap-3'>
+					<PreferencesControls className='flex-col' />
 					<Tooltip>
 						<TooltipTrigger
 							render={
 								<span
 									role='status'
-									aria-label={apiStatusLabels[apiStatus]}
+									aria-label={apiStatusLabel}
 									className={cn('size-2.5 rounded-full', apiStatusDotClasses[apiStatus])}
 								/>
 							}
 						/>
 						<TooltipContent side='right'>
-							{apiStatusLabels[apiStatus]} · v{packageJson.version}
+							{apiStatusLabel} · v{packageJson.version}
 						</TooltipContent>
 					</Tooltip>
 					<Tooltip>
@@ -112,14 +115,14 @@ export function AppSidebar({
 								<button
 									type='button'
 									onClick={onLogout}
-									aria-label='Log out'
+									aria-label={t.sidebar.logOut}
 									className='rounded p-1.5 hover:bg-accent'
 								>
 									<LogOutIcon className='size-4' />
 								</button>
 							}
 						/>
-						<TooltipContent side='right'>Log out</TooltipContent>
+						<TooltipContent side='right'>{t.sidebar.logOut}</TooltipContent>
 					</Tooltip>
 				</div>
 			</aside>
@@ -132,7 +135,7 @@ export function AppSidebar({
 				<div className='flex items-start justify-between gap-2'>
 					<div>
 						<h1 className='font-head text-lg'>Personal Hub</h1>
-						<p className='text-muted-foreground text-sm'>Welcome, {username}</p>
+						<p className='text-muted-foreground text-sm'>{t.sidebar.welcome(username ?? '')}</p>
 					</div>
 					{toggle}
 				</div>
@@ -144,10 +147,10 @@ export function AppSidebar({
 								href='/'
 								className='flex items-center gap-2 py-1 text-muted-foreground text-sm hover:text-foreground'
 							>
-								← Back
+								← {t.sidebar.back}
 							</Link>
 							<span className='rounded bg-accent px-3 py-2 font-medium text-sm'>
-								{activeService.label}
+								{t.sidebar[activeService.id]}
 							</span>
 						</>
 					) : (
@@ -157,7 +160,7 @@ export function AppSidebar({
 								href={service.href}
 								className='rounded px-3 py-2 font-medium text-sm hover:bg-accent'
 							>
-								{service.label}
+								{t.sidebar[service.id]}
 							</Link>
 						))
 					)}
@@ -165,10 +168,11 @@ export function AppSidebar({
 			</div>
 
 			<div className='flex flex-col gap-1'>
+				<PreferencesControls className='justify-end' />
 				<Button onClick={onLogout} className='w-full'>
-					Log out
+					{t.sidebar.logOut}
 				</Button>
-				<p className='text-right text-muted-foreground text-xs'>{apiStatusLabels[apiStatus]}</p>
+				<p className='text-right text-muted-foreground text-xs'>{apiStatusLabel}</p>
 				<p className='text-right text-muted-foreground text-xs'>v{packageJson.version}</p>
 			</div>
 		</aside>

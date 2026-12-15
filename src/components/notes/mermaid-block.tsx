@@ -1,13 +1,17 @@
 'use client';
 
+import { useTheme } from 'next-themes';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { useTranslation } from '@/hooks/use-translation';
 import { CodeBlock } from './code-block';
 import { CopyCodeButton } from './copy-code-button';
 
-type DiagramState = { status: 'loading' | 'ready' } | { status: 'error'; message: string };
+type DiagramState = { status: 'loading' | 'ready' } | { status: 'error'; message: string | null };
 
 export function MermaidBlock({ source }: { source: string }) {
+	const { t } = useTranslation();
+	const { resolvedTheme } = useTheme();
 	const id = `mermaid-${useId().replace(/:/g, '')}`;
 	const containerRef = useRef<HTMLDivElement>(null);
 	const [state, setState] = useState<DiagramState>({ status: 'loading' });
@@ -22,7 +26,7 @@ export function MermaidBlock({ source }: { source: string }) {
 					startOnLoad: false,
 					securityLevel: 'strict',
 					suppressErrorRendering: true,
-					theme: document.documentElement.classList.contains('dark') ? 'dark' : 'default',
+					theme: resolvedTheme === 'light' ? 'default' : 'dark',
 				});
 				const { svg } = await mermaid.render(id, source);
 
@@ -38,7 +42,7 @@ export function MermaidBlock({ source }: { source: string }) {
 				if (!cancelled) {
 					setState({
 						status: 'error',
-						message: error instanceof Error ? error.message : 'The diagram is not valid.',
+						message: error instanceof Error ? error.message : null,
 					});
 				}
 			}
@@ -49,13 +53,15 @@ export function MermaidBlock({ source }: { source: string }) {
 		return () => {
 			cancelled = true;
 		};
-	}, [id, source]);
+	}, [id, source, resolvedTheme]);
 
 	if (state.status === 'error') {
 		return (
 			<div>
 				<Alert status='error' className='text-xs'>
-					<AlertDescription className='whitespace-pre-wrap'>{state.message}</AlertDescription>
+					<AlertDescription className='whitespace-pre-wrap'>
+						{state.message ?? t.code.invalidDiagram}
+					</AlertDescription>
 				</Alert>
 				<CodeBlock>
 					<code>{source}</code>

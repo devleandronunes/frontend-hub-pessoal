@@ -24,7 +24,9 @@ import { Textarea } from '@/components/ui/textarea';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { useMarkdownKeys } from '@/hooks/use-markdown-keys';
 import { usePersistentState } from '@/hooks/use-persistent-state';
+import { useTranslation } from '@/hooks/use-translation';
 import { getErrorMessage } from '@/lib/error-message';
+import { getMessages } from '@/lib/i18n';
 import { flushSave, scheduleSave } from '@/lib/note-saves';
 import {
 	duplicateNote,
@@ -37,8 +39,14 @@ import {
 
 const MarkdownEditor = dynamic(
 	() => import('@/components/notes/markdown-editor').then((module) => module.MarkdownEditor),
-	{ ssr: false, loading: () => <Spinner className='size-6' /> },
+	{ ssr: false, loading: () => <EditorLoading /> },
 );
+
+function EditorLoading() {
+	const { t } = useTranslation();
+
+	return <Spinner className='size-6' aria-label={t.common.loading} />;
+}
 
 type SaveStatus = 'idle' | 'saving' | 'saved';
 
@@ -55,6 +63,7 @@ export default function NoteEditorPage() {
 
 function NoteEditor({ id }: { id: string }) {
 	const router = useRouter();
+	const { t } = useTranslation();
 	const { refreshTree, showError } = useNotesTree();
 	const { refreshStatus } = useSync();
 	const { pinTab } = useNoteTabs();
@@ -78,7 +87,7 @@ function NoteEditor({ id }: { id: string }) {
 				setNote(data);
 				setContent(data.content);
 			})
-			.catch((error) => showError(getErrorMessage(error, "Couldn't open the note.")))
+			.catch((error) => showError(getErrorMessage(error, getMessages().notes.openFailed)))
 			.finally(() => setLoading(false));
 
 		return () => {
@@ -103,12 +112,7 @@ function NoteEditor({ id }: { id: string }) {
 				void refreshStatus();
 			} catch (error) {
 				setSaveStatus('idle');
-				showError(
-					getErrorMessage(
-						error,
-						"Couldn't save — another note with this title may already exist in this folder.",
-					),
-				);
+				showError(getErrorMessage(error, t.notes.saveFailed));
 			}
 		};
 
@@ -125,7 +129,7 @@ function NoteEditor({ id }: { id: string }) {
 			await refreshTree();
 			void refreshStatus();
 		} catch (error) {
-			showError(getErrorMessage(error, "Couldn't pin the note."));
+			showError(getErrorMessage(error, t.notes.pinFailed));
 		}
 	}
 
@@ -140,7 +144,7 @@ function NoteEditor({ id }: { id: string }) {
 			void refreshStatus();
 			router.push(`/notes/${copy.id}`);
 		} catch (error) {
-			showError(getErrorMessage(error, "Couldn't duplicate the note."));
+			showError(getErrorMessage(error, t.notes.duplicateFailed));
 		}
 	}
 
@@ -151,20 +155,20 @@ function NoteEditor({ id }: { id: string }) {
 		try {
 			await exportNote(note.id, note.title);
 		} catch (error) {
-			showError(getErrorMessage(error, "Couldn't export the note."));
+			showError(getErrorMessage(error, t.notes.exportFailed));
 		}
 	}
 
 	if (loading) {
 		return (
 			<div className='flex h-full items-center justify-center'>
-				<Spinner className='size-8' />
+				<Spinner className='size-8' aria-label={t.common.loading} />
 			</div>
 		);
 	}
 
 	if (!note) {
-		return <div className='p-6 text-muted-foreground text-sm'>Note not found.</div>;
+		return <div className='p-6 text-muted-foreground text-sm'>{t.notes.notFound}</div>;
 	}
 
 	const textEditor = (
@@ -174,7 +178,7 @@ function NoteEditor({ id }: { id: string }) {
 			onKeyDown={markdownKeys.onKeyDown}
 			onBlur={markdownKeys.onBlur}
 			className='min-h-full font-mono'
-			placeholder='Write markdown...'
+			placeholder={t.notes.placeholder}
 		/>
 	);
 
@@ -187,7 +191,7 @@ function NoteEditor({ id }: { id: string }) {
 						variant={mode === 'preview' ? 'default' : 'outline'}
 						onClick={() => setMode('preview')}
 					>
-						Preview
+						{t.notes.preview}
 					</Button>
 					<div className='flex'>
 						<Button
@@ -196,7 +200,7 @@ function NoteEditor({ id }: { id: string }) {
 							className='rounded-r-none'
 							onClick={() => setMode('editor')}
 						>
-							Editor
+							{t.notes.editor}
 						</Button>
 						<DropdownMenu>
 							<DropdownMenuTrigger
@@ -204,7 +208,7 @@ function NoteEditor({ id }: { id: string }) {
 									<Button
 										size='icon-sm'
 										variant={mode === 'editor' ? 'default' : 'outline'}
-										aria-label='Edit mode'
+										aria-label={t.notes.editMode}
 										className='rounded-l-none border-l-0'
 									/>
 								}
@@ -223,18 +227,18 @@ function NoteEditor({ id }: { id: string }) {
 									}}
 								>
 									<DropdownMenuRadioItem value='text' closeOnClick>
-										Text editor
+										{t.notes.textEditor}
 									</DropdownMenuRadioItem>
 									<DropdownMenuRadioItem value='markdown' closeOnClick>
-										Markdown editor
+										{t.notes.markdownEditor}
 									</DropdownMenuRadioItem>
 								</DropdownMenuRadioGroup>
 							</DropdownMenuContent>
 						</DropdownMenu>
 					</div>
 					<span className='ml-2 text-muted-foreground text-xs'>
-						{saveStatus === 'saving' && 'Saving...'}
-						{saveStatus === 'saved' && 'Saved'}
+						{saveStatus === 'saving' && t.notes.saving}
+						{saveStatus === 'saved' && t.notes.saved}
 					</span>
 				</div>
 
@@ -245,14 +249,14 @@ function NoteEditor({ id }: { id: string }) {
 								<Button
 									size='icon-sm'
 									variant='ghost'
-									aria-label={note.isPinned ? 'Unpin' : 'Pin'}
+									aria-label={note.isPinned ? t.notes.unpin : t.notes.pin}
 									onClick={handleTogglePin}
 								>
 									<PinIcon className={note.isPinned ? 'fill-primary text-primary' : ''} />
 								</Button>
 							}
 						/>
-						<TooltipContent>{note.isPinned ? 'Unpin' : 'Pin'}</TooltipContent>
+						<TooltipContent>{note.isPinned ? t.notes.unpin : t.notes.pin}</TooltipContent>
 					</Tooltip>
 					<Tooltip>
 						<TooltipTrigger
@@ -260,14 +264,14 @@ function NoteEditor({ id }: { id: string }) {
 								<Button
 									size='icon-sm'
 									variant='ghost'
-									aria-label='Duplicate'
+									aria-label={t.notes.duplicate}
 									onClick={handleDuplicate}
 								>
 									<CopyIcon />
 								</Button>
 							}
 						/>
-						<TooltipContent>Duplicate</TooltipContent>
+						<TooltipContent>{t.notes.duplicate}</TooltipContent>
 					</Tooltip>
 					<Tooltip>
 						<TooltipTrigger
@@ -275,14 +279,14 @@ function NoteEditor({ id }: { id: string }) {
 								<Button
 									size='icon-sm'
 									variant='ghost'
-									aria-label='Export .md'
+									aria-label={t.notes.exportMarkdown}
 									onClick={handleExport}
 								>
 									<DownloadIcon />
 								</Button>
 							}
 						/>
-						<TooltipContent>Export .md</TooltipContent>
+						<TooltipContent>{t.notes.exportMarkdown}</TooltipContent>
 					</Tooltip>
 				</div>
 			</div>

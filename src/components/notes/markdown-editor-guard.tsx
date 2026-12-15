@@ -2,6 +2,7 @@
 
 import { type ReactNode, useState } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { useTranslation } from '@/hooks/use-translation';
 import { findUnsupportedMarkdown } from '@/lib/markdown-compat';
 
 export function MarkdownEditorGuard({
@@ -13,6 +14,7 @@ export function MarkdownEditorGuard({
 	editor: ReactNode;
 	fallback: ReactNode;
 }) {
+	const { t } = useTranslation();
 	const [unsupported] = useState(() => findUnsupportedMarkdown(value));
 
 	if (unsupported.length === 0) {
@@ -23,8 +25,9 @@ export function MarkdownEditorGuard({
 		<div className='flex min-h-full flex-col gap-3'>
 			<Alert>
 				<AlertDescription>
-					This note has {unsupported.join(', ')}, which the Markdown editor would remove or change.
-					It is open in the Text editor.
+					{t.notes.unsupported(
+						unsupported.map((item) => t.notes.unsupportedItems[item]).join(', '),
+					)}
 				</AlertDescription>
 			</Alert>
 			<div className='flex-1'>{fallback}</div>

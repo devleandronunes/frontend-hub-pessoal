@@ -20,6 +20,7 @@ import {
 	type TabGroupColor,
 } from '@/components/notes/tab-group-colors';
 import { usePersistentState } from '@/hooks/use-persistent-state';
+import { useTranslation } from '@/hooks/use-translation';
 import type { NoteTreeNode } from '@/services/notes-service';
 
 const STORAGE_KEY = 'hub-pessoal:notes-tabs';
@@ -171,6 +172,7 @@ function placeAtEndOfGroup(tabs: NoteTab[], moved: NoteTab): NoteTab[] {
 }
 
 export function NoteTabsProvider({ children }: { children: ReactNode }) {
+	const { t } = useTranslation();
 	const router = useRouter();
 	const params = useParams<{ id?: string }>();
 	const pathname = usePathname();
@@ -201,7 +203,7 @@ export function NoteTabsProvider({ children }: { children: ReactNode }) {
 	const titles = useMemo(() => collectTitles(tree, new Map()), [tree]);
 	const activeKnown = activeId !== null && titles.has(activeId);
 
-	const titleOf = useCallback((id: string) => titles.get(id) ?? 'Untitled', [titles]);
+	const titleOf = useCallback((id: string) => titles.get(id) ?? t.tabs.untitled, [titles, t]);
 
 	const groupOfNote = useCallback(
 		(id: string) => {

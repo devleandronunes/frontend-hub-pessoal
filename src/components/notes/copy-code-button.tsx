@@ -3,9 +3,11 @@
 import { CheckIcon, CopyIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { useTranslation } from '@/hooks/use-translation';
 import { useNotesTree } from './notes-context';
 
 export function CopyCodeButton({ getCode }: { getCode: () => string }) {
+	const { t } = useTranslation();
 	const { showError } = useNotesTree();
 	const [copied, setCopied] = useState(false);
 
@@ -23,11 +25,11 @@ export function CopyCodeButton({ getCode }: { getCode: () => string }) {
 			await navigator.clipboard.writeText(getCode());
 			setCopied(true);
 		} catch {
-			showError("Couldn't copy the code. Check the browser's clipboard permission.");
+			showError(t.code.copyFailed);
 		}
 	}
 
-	const label = copied ? 'Copied' : 'Copy code';
+	const label = copied ? t.code.copied : t.code.copy;
 
 	return (
 		<Tooltip>
