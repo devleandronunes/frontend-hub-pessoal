@@ -132,7 +132,7 @@ test('mostra a mensagem da API quando a pasta de destino já tem esse título', 
 	await dragTo(page, rootNote, folder);
 
 	await expect(
-		page.getByText('A note with this title already exists in the target folder.'),
+		page.getByText('Já existe uma nota com esse título na pasta de destino.'),
 	).toBeVisible();
 });
 

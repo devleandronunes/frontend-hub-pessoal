@@ -110,9 +110,7 @@ test('mostra a mensagem da API quando o título já existe', async ({ page }) =>
 	await page.getByLabel('Name').fill(title);
 	await page.keyboard.press('Enter');
 
-	await expect(
-		page.getByText('A note with this title already exists in the same folder.'),
-	).toBeVisible();
+	await expect(page.getByText('Já existe uma nota com esse título na mesma pasta.')).toBeVisible();
 });
 
 //========================================
