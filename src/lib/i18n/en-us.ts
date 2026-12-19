@@ -7,6 +7,10 @@ export type ApiErrorCode =
 	| 'note_folder_not_found'
 	| 'note_title_taken'
 	| 'note_title_taken_in_target'
+	| 'task_note_not_found'
+	| 'occurrence_task_not_found'
+	| 'occurrence_kind_mismatch'
+	| 'schedule_invalid_window'
 	| 'internal_error'
 	| 'MaximumLengthValidator'
 	| 'NotEmptyValidator'
@@ -41,6 +45,7 @@ export const EN_US = {
 	},
 	sidebar: {
 		notes: 'Notes',
+		calendar: 'Calendar',
 		home: 'Home',
 		back: 'Back',
 		welcome: (username: string) => `Welcome, ${username}`,
@@ -180,6 +185,59 @@ export const EN_US = {
 		noCommits: 'No commits yet.',
 		filesCount: (count: number) => `${count} file(s)`,
 	},
+	calendar: {
+		title: 'Calendar',
+		loadFailed: "Couldn't load the schedule.",
+		retry: 'Try again',
+		today: 'Today',
+		previousWeek: 'Previous week',
+		nextWeek: 'Next week',
+		weekNumber: (week: number) => `Week ${week}`,
+		routineInEffect: (name: string) => `${name} · in effect`,
+		noRoutine: 'No routine in effect',
+		period: (start: string, end: string | null) =>
+			end ? `${start} to ${end}` : `${start} onwards`,
+		weekGrid: 'Weekly schedule',
+		outsideWindow: (count: number) => `+${count} outside the window`,
+		now: 'Now',
+		activitiesCount: (count: number) => `${count} ${count === 1 ? 'activity' : 'activities'}`,
+		overriddenToday: 'Changed only on this day',
+		oneOff: 'Only this day',
+		blockLabel: (name: string, start: string, end: string) => `${name}, ${start} to ${end}`,
+		status: {
+			Todo: 'To do',
+			InProgress: 'In progress',
+			Done: 'Done',
+		},
+		days: {
+			Monday: 'Monday',
+			Tuesday: 'Tuesday',
+			Wednesday: 'Wednesday',
+			Thursday: 'Thursday',
+			Friday: 'Friday',
+			Saturday: 'Saturday',
+			Sunday: 'Sunday',
+		},
+		daysShort: {
+			Monday: 'Mon',
+			Tuesday: 'Tue',
+			Wednesday: 'Wed',
+			Thursday: 'Thu',
+			Friday: 'Fri',
+			Saturday: 'Sat',
+			Sunday: 'Sun',
+		},
+		panel: {
+			dayTitle: (weekday: string, date: string) => `${weekday} · ${date}`,
+			itemsCount: (count: number) => `${count} ${count === 1 ? 'item' : 'items'}`,
+			label: 'Day details',
+			addItem: 'Add item',
+			freeDay: 'Free day',
+			freeDayDescription: 'Nothing is scheduled for this day.',
+			noRoutineDescription: 'There is no routine in effect on this day.',
+			selectItem: 'Select an item to see its details.',
+		},
+	},
 	errors: {
 		offline: "Couldn't reach the server. Check your connection and try again.",
 		sessionExpired: 'Your session expired. Log in again.',
@@ -196,6 +254,10 @@ export const EN_US = {
 		note_folder_not_found: 'The destination folder no longer exists.',
 		note_title_taken: 'A note with this title already exists in the same folder.',
 		note_title_taken_in_target: 'A note with this title already exists in the target folder.',
+		task_note_not_found: 'The linked note no longer exists.',
+		occurrence_task_not_found: 'The chosen task no longer exists.',
+		occurrence_kind_mismatch: 'Tasks only fit task items, and activities only fit activity items.',
+		schedule_invalid_window: 'The requested period is invalid. Use at most 31 days.',
 		internal_error: 'An unexpected error occurred. Try again later.',
 		MaximumLengthValidator: 'The text is too long.',
 		NotEmptyValidator: 'Fill in the required fields.',
