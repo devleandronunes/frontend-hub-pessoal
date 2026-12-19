@@ -1,6 +1,9 @@
 import type { Page } from '@playwright/test';
 import { dispatch } from './router';
+import './occurrences';
+import './routines';
 import './schedule';
+import './tasks';
 import { createSeed, type MockState } from './state';
 
 const API_PATTERN = /^http:\/\/localhost:8080\//;
@@ -15,11 +18,12 @@ export type MockApi = {
 	state: MockState;
 	offline: boolean;
 	delayMs: number;
+	failPattern: RegExp | null;
 	requests: { method: string; path: string; body: Record<string, unknown> }[];
 };
 
 export async function installMockApi(page: Page, state: MockState = createSeed()) {
-	const api: MockApi = { state, offline: false, delayMs: 0, requests: [] };
+	const api: MockApi = { state, offline: false, delayMs: 0, failPattern: null, requests: [] };
 
 	await page.addInitScript(() => {
 		window.localStorage.setItem('hub-pessoal:token', 'test-token');
@@ -47,6 +51,16 @@ export async function installMockApi(page: Page, state: MockState = createSeed()
 
 		const body = request.postData() ? JSON.parse(request.postData() ?? '{}') : {};
 		api.requests.push({ method: request.method(), path: url.pathname + url.search, body });
+
+		if (api.failPattern?.test(`${request.method()} ${url.pathname}`)) {
+			await route.fulfill({
+				status: 500,
+				headers: CORS_HEADERS,
+				contentType: 'application/json',
+				body: JSON.stringify({ code: 'internal_error' }),
+			});
+			return;
+		}
 
 		const response = dispatch(api.state, request.method(), url, body);
 		const isText = typeof response.body === 'string';

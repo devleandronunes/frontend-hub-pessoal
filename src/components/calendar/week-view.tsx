@@ -6,8 +6,9 @@ import { useNow } from '@/hooks/use-now';
 import { prefetchSchedule, useSchedule } from '@/hooks/use-schedule';
 import { useTranslation } from '@/hooks/use-translation';
 import { addDays, isIsoDate, startOfWeek, toIsoDate, weekDates } from '@/lib/calendar-dates';
-import type { ScheduleDay } from '@/services/schedule-service';
+import { itemKey, type ScheduleDay } from '@/services/schedule-service';
 import { DayPanel } from './day-panel';
+import { OccurrenceDetail } from './occurrence-detail';
 import { ScheduleError } from './schedule-error';
 import { WeekGrid } from './week-grid';
 import { WeekHeader } from './week-header';
@@ -72,6 +73,7 @@ function WeekContent({
 	);
 	const day = days.get(selectedDate) ?? null;
 	const selectedKey = selected?.date === selectedDate ? selected.key : null;
+	const selectedItem = day?.items.find((item) => itemKey(item) === selectedKey) ?? null;
 
 	const dateRef = useRef(selectedDate);
 	dateRef.current = selectedDate;
@@ -138,6 +140,16 @@ function WeekContent({
 							day={day}
 							selectedKey={selectedKey}
 							onSelectItem={(key) => setSelected({ date: selectedDate, key })}
+							detail={
+								selectedItem && (
+									<OccurrenceDetail
+										key={itemKey(selectedItem)}
+										date={selectedDate}
+										item={selectedItem}
+										routineId={day?.routine?.id ?? null}
+									/>
+								)
+							}
 						/>
 					)}
 				</aside>

@@ -14,3 +14,13 @@ export async function openCalendar(page: Page, path = '/calendar', state?: MockS
 export function dayColumn(page: Page, date: string) {
 	return page.getByTestId(`day-column-${date}`);
 }
+
+export async function selectItem(page: Page, date: string, name: string) {
+	await dayColumn(page, date)
+		.getByRole('button', { name: new RegExp(`^${name}, `) })
+		.click();
+}
+
+export function statusGroup(page: Page, label: string) {
+	return page.getByRole('group', { name: label });
+}
