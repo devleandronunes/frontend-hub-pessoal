@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { invalidateRoutines } from '@/hooks/use-routine';
 import { invalidateSchedules, patchScheduleItem, patchScheduleTask } from '@/hooks/use-schedule';
 import { useTranslation } from '@/hooks/use-translation';
 import { getErrorMessage } from '@/lib/error-message';
@@ -11,6 +12,7 @@ import {
 	setOccurrenceStatus,
 	setOccurrenceTask,
 } from '@/services/occurrence-service';
+import { type ApplyScope, deleteItem } from '@/services/schedule-edit-service';
 import {
 	itemKey,
 	type ScheduleActivity,
@@ -130,6 +132,19 @@ export function useOccurrenceActions(date: string, item: ScheduleItem) {
 		);
 	}
 
+	function removeItem(scope: ApplyScope, onRemoved: () => void) {
+		return run(
+			null,
+			null,
+			async () => {
+				await deleteItem(date, item, scope);
+				invalidateRoutines();
+				onRemoved();
+			},
+			t.calendar.form.removeFailed,
+		);
+	}
+
 	return {
 		error,
 		clearError: () => setError(null),
@@ -140,5 +155,6 @@ export function useOccurrenceActions(date: string, item: ScheduleItem) {
 		toggleActivity,
 		createActivity,
 		deleteActivity,
+		removeItem,
 	};
 }

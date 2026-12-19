@@ -26,6 +26,7 @@ export function WeekGrid({
 	now,
 	onSelectDay,
 	onSelectItem,
+	ghost,
 }: {
 	dates: string[];
 	days: Map<string, ScheduleDay>;
@@ -35,6 +36,7 @@ export function WeekGrid({
 	now: Date | null;
 	onSelectDay: (date: string) => void;
 	onSelectItem: (date: string, key: string) => void;
+	ghost?: { date: string; startTime: string; endTime: string; name: string } | null;
 }) {
 	const { t } = useTranslation();
 	const height = gridHeight(HOUR_HEIGHT);
@@ -137,6 +139,10 @@ export function WeekGrid({
 									);
 								})}
 
+							{ghost && ghost.date === date && (
+								<GhostBlock startTime={ghost.startTime} endTime={ghost.endTime} name={ghost.name} />
+							)}
+
 							{isToday &&
 								minutesNow !== null &&
 								minutesNow >= WINDOW_START_MINUTES &&
@@ -159,5 +165,30 @@ export function WeekGrid({
 				})}
 			</div>
 		</section>
+	);
+}
+
+function GhostBlock({
+	startTime,
+	endTime,
+	name,
+}: {
+	startTime: string;
+	endTime: string;
+	name: string;
+}) {
+	const { top, height } = blockGeometry({ startTime, endTime }, HOUR_HEIGHT);
+
+	return (
+		<div
+			data-testid='ghost-block'
+			style={{ top, height }}
+			className='pointer-events-none absolute inset-x-0.5 z-10 overflow-hidden rounded border-2 border-primary border-dashed bg-primary/10 px-1.5 py-1 text-xs'
+		>
+			<span className='block truncate font-head'>{name}</span>
+			<span className='block truncate text-[10px] tabular-nums'>
+				{startTime} – {endTime}
+			</span>
+		</div>
 	);
 }

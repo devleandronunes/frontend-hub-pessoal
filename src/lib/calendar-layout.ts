@@ -64,7 +64,7 @@ export function placeItems(items: ScheduleItem[]): PlacedItem[] {
 }
 
 export function blockGeometry(
-	item: ScheduleItem,
+	item: Pick<ScheduleItem, 'startTime' | 'endTime'>,
 	hourHeight: number,
 ): { top: number; height: number } {
 	const start = Math.max(timeToMinutes(item.startTime), WINDOW_START_MINUTES);

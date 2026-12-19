@@ -1,13 +1,16 @@
 'use client';
 
+import { PlusIcon } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Button } from '@/components/ui/button';
 import { useNow } from '@/hooks/use-now';
 import { prefetchSchedule, useSchedule } from '@/hooks/use-schedule';
 import { useTranslation } from '@/hooks/use-translation';
 import { addDays, isIsoDate, startOfWeek, toIsoDate, weekDates } from '@/lib/calendar-dates';
 import { itemKey, type ScheduleDay } from '@/services/schedule-service';
 import { DayPanel } from './day-panel';
+import { type ItemDraft, ItemForm } from './item-form';
 import { OccurrenceDetail } from './occurrence-detail';
 import { ScheduleError } from './schedule-error';
 import { WeekGrid } from './week-grid';
@@ -57,6 +60,8 @@ function WeekContent({
 	const to = addDays(from, 6);
 	const { schedule, error, loading, isInitialLoad, reload } = useSchedule(from, to);
 	const [selected, setSelected] = useState<{ date: string; key: string } | null>(null);
+	const [mode, setMode] = useState<'detail' | 'new' | 'edit'>('detail');
+	const [draft, setDraft] = useState<ItemDraft | null>(null);
 
 	useEffect(() => {
 		if (!schedule) {
@@ -81,6 +86,7 @@ function WeekContent({
 	function goTo(date: string) {
 		dateRef.current = date;
 		setSelected(null);
+		setMode('detail');
 		onNavigate(date);
 	}
 
@@ -96,6 +102,18 @@ function WeekContent({
 				onPrevious={() => shiftWeek(-1)}
 				onNext={() => shiftWeek(1)}
 				onToday={() => goTo(today ?? selectedDate)}
+				endActions={
+					<Button
+						size='sm'
+						onClick={() => {
+							setSelected(null);
+							setMode('new');
+						}}
+					>
+						<PlusIcon />
+						{t.calendar.form.newTitle}
+					</Button>
+				}
 			/>
 
 			<div className='flex min-h-0 flex-1'>
@@ -114,12 +132,15 @@ function WeekContent({
 							selectedKey={selectedKey}
 							today={today}
 							now={now}
+							ghost={mode === 'new' && draft ? { date: selectedDate, ...draft } : null}
 							onSelectDay={(date) => {
 								setSelected(null);
+								setMode('detail');
 								onNavigate(date);
 							}}
 							onSelectItem={(date, key) => {
 								setSelected({ date, key });
+								setMode('detail');
 								if (date !== selectedDate) {
 									onNavigate(date);
 								}
@@ -134,12 +155,26 @@ function WeekContent({
 				>
 					{isInitialLoad ? (
 						<PanelSkeleton />
+					) : mode !== 'detail' ? (
+						<ItemForm
+							mode={mode}
+							date={selectedDate}
+							day={day}
+							item={mode === 'edit' ? (selectedItem ?? undefined) : undefined}
+							onDraftChange={mode === 'new' ? setDraft : undefined}
+							onCancel={() => setMode('detail')}
+							onSaved={(saved) => {
+								setMode('detail');
+								setSelected(saved ? { date: selectedDate, key: itemKey(saved) } : null);
+							}}
+						/>
 					) : (
 						<DayPanel
 							date={selectedDate}
 							day={day}
 							selectedKey={selectedKey}
 							onSelectItem={(key) => setSelected({ date: selectedDate, key })}
+							onAddItem={() => setMode('new')}
 							detail={
 								selectedItem && (
 									<OccurrenceDetail
@@ -147,6 +182,8 @@ function WeekContent({
 										date={selectedDate}
 										item={selectedItem}
 										routineId={day?.routine?.id ?? null}
+										onEdit={() => setMode('edit')}
+										onRemoved={() => setSelected(null)}
 									/>
 								)
 							}

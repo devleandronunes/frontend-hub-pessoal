@@ -3,6 +3,7 @@ import { dispatch } from './router';
 import './occurrences';
 import './routines';
 import './schedule';
+import './schedule-edit';
 import './tasks';
 import { createSeed, type MockState } from './state';
 
@@ -19,11 +20,21 @@ export type MockApi = {
 	offline: boolean;
 	delayMs: number;
 	failPattern: RegExp | null;
+	failStatus: number;
+	failCode: string;
 	requests: { method: string; path: string; body: Record<string, unknown> }[];
 };
 
 export async function installMockApi(page: Page, state: MockState = createSeed()) {
-	const api: MockApi = { state, offline: false, delayMs: 0, failPattern: null, requests: [] };
+	const api: MockApi = {
+		state,
+		offline: false,
+		delayMs: 0,
+		failPattern: null,
+		failStatus: 500,
+		failCode: 'internal_error',
+		requests: [],
+	};
 
 	await page.addInitScript(() => {
 		window.localStorage.setItem('hub-pessoal:token', 'test-token');
@@ -54,10 +65,10 @@ export async function installMockApi(page: Page, state: MockState = createSeed()
 
 		if (api.failPattern?.test(`${request.method()} ${url.pathname}`)) {
 			await route.fulfill({
-				status: 500,
+				status: api.failStatus,
 				headers: CORS_HEADERS,
 				contentType: 'application/json',
-				body: JSON.stringify({ code: 'internal_error' }),
+				body: JSON.stringify({ code: api.failCode }),
 			});
 			return;
 		}

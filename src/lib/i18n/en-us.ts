@@ -11,6 +11,22 @@ export type ApiErrorCode =
 	| 'occurrence_task_not_found'
 	| 'occurrence_kind_mismatch'
 	| 'schedule_invalid_window'
+	| 'schedule_invalid_scope'
+	| 'schedule_invalid_action'
+	| 'schedule_date_required'
+	| 'schedule_item_required'
+	| 'no_active_routine'
+	| 'task_not_allowed_for_kind'
+	| 'days_not_editable_for_one_day'
+	| 'kind_not_editable_for_one_day'
+	| 'activities_not_editable_for_one_day'
+	| 'one_off_requires_only_this_day'
+	| 'routine_item_invalid_time_range'
+	| 'routine_item_days_required'
+	| 'routine_item_invalid_day'
+	| 'routine_item_invalid_kind'
+	| 'routine_item_task_with_activities'
+	| 'routine_item_too_many_activities'
 	| 'internal_error'
 	| 'MaximumLengthValidator'
 	| 'NotEmptyValidator'
@@ -275,6 +291,69 @@ export const EN_US = {
 			tasksFailed: "Couldn't load the tasks.",
 			notesFailed: "Couldn't load the notes.",
 		},
+		form: {
+			newTitle: 'New item',
+			editTitle: 'Edit item',
+			name: 'Name',
+			start: 'Start',
+			end: 'End',
+			days: 'Days of the week',
+			content: 'Content',
+			kindTask: 'Task',
+			kindActivities: 'Activities',
+			taskHint: 'The task is chosen on each occurrence.',
+			firstTask: 'Task for this day (optional)',
+			noTask: 'No task',
+			templatesTitle: 'Template activities',
+			addTemplate: 'Add activity',
+			templateLabel: (position: number) => `Activity ${position}`,
+			removeTemplate: (position: number) => `Remove activity ${position}`,
+			lockedForOneDay: "Days and content can't be changed for a single day.",
+			applyTo: 'Apply to',
+			scopeOnlyThisDay: 'Only this day',
+			scopeFromThisDay: 'From this day on',
+			scopeWholeRoutine: 'The whole routine',
+			oneOffScope: 'This item exists only on this day.',
+			hintOnlyThisDay: (date: string) => `Changes only ${date}. The other days stay as they are.`,
+			hintFromThisDay: (name: string, date: string, previous: string, previousDay: string) =>
+				`Creates ${name} from ${date}. ${previous} stays in effect until ${previousDay}.`,
+			hintFromFirstDay: (routine: string) =>
+				`${routine} starts on this day, so the change applies to the whole routine.`,
+			hintWholeRoutine: (name: string, period: string) =>
+				`Changes ${name} on every day: ${period}.`,
+			newRoutineName: 'New routine name',
+			previewLoading: 'Checking the impact...',
+			previewSummary: (routine: string | null, moved: number) =>
+				`${routine ? `Creates ${routine}, moves` : 'Moves'} ${moved} ${moved === 1 ? 'occurrence' : 'occurrences'}`,
+			previewFailed: "Couldn't check the impact.",
+			save: 'Save',
+			saving: 'Saving...',
+			saveFailed: "Couldn't save the item.",
+			noRoutineTitle: 'No routine in effect',
+			noRoutineDescription: (date: string) =>
+				`There is no routine on ${date}. Create one to add items.`,
+			createRoutine: 'Create a routine',
+			edit: 'Edit',
+			remove: 'Remove',
+			removeTitle: 'Remove this item?',
+			removeDescription: (name: string) => `Choose where to remove "${name}".`,
+			removeOnlyThisDay: (date: string) => `Hides the item on ${date} only.`,
+			removeImpact: (count: number) =>
+				`${count} ${count === 1 ? 'occurrence' : 'occurrences'} will be deleted.`,
+			removeConfirm: 'Remove',
+			removeFailed: "Couldn't remove the item.",
+			errors: {
+				nameRequired: 'Enter a name',
+				nameTooLong: 'Use at most 120 characters',
+				timeInvalid: 'Use the HH:MM format',
+				endAfterStart: 'After the start',
+				daysRequired: 'Pick at least one day',
+				activityRequired: 'Fill in or remove the activity',
+				activityTooLong: 'Use at most 120 characters',
+				routineNameRequired: 'Enter a name for the new routine',
+				routineNameTooLong: 'Use at most 80 characters',
+			},
+		},
 	},
 	errors: {
 		offline: "Couldn't reach the server. Check your connection and try again.",
@@ -296,6 +375,22 @@ export const EN_US = {
 		occurrence_task_not_found: 'The chosen task no longer exists.',
 		occurrence_kind_mismatch: 'Tasks only fit task items, and activities only fit activity items.',
 		schedule_invalid_window: 'The requested period is invalid. Use at most 31 days.',
+		schedule_invalid_scope: 'Choose where the change applies.',
+		schedule_invalid_action: 'The requested action is invalid.',
+		schedule_date_required: 'Pick a date.',
+		schedule_item_required: 'Pick an item.',
+		no_active_routine: 'There is no routine in effect on this day.',
+		task_not_allowed_for_kind: 'Only task items can have a task.',
+		days_not_editable_for_one_day: "The days of the week can't be changed for a single day.",
+		kind_not_editable_for_one_day: "The content type can't be changed for a single day.",
+		activities_not_editable_for_one_day: "The activities can't be changed for a single day.",
+		one_off_requires_only_this_day: 'A one-day item can only be changed for that day.',
+		routine_item_invalid_time_range: 'The end must be after the start.',
+		routine_item_days_required: 'Choose at least one day of the week.',
+		routine_item_invalid_day: 'One of the days of the week is invalid.',
+		routine_item_invalid_kind: 'The content type is invalid.',
+		routine_item_task_with_activities: "A task item can't have activities.",
+		routine_item_too_many_activities: 'Use at most 30 activities.',
 		internal_error: 'An unexpected error occurred. Try again later.',
 		MaximumLengthValidator: 'The text is too long.',
 		NotEmptyValidator: 'Fill in the required fields.',

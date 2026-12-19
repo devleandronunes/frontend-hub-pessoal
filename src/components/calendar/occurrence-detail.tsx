@@ -1,6 +1,6 @@
 'use client';
 
-import { XIcon } from 'lucide-react';
+import { PencilIcon, Trash2Icon, XIcon } from 'lucide-react';
 import { useState } from 'react';
 import { Alert, AlertAction, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -11,6 +11,7 @@ import { describeDays } from '@/lib/weekday-format';
 import type { ScheduleItem } from '@/services/schedule-service';
 import { ActivityChecklist } from './activity-checklist';
 import { NoteLink } from './note-link';
+import { RemoveItemDialog } from './remove-item-dialog';
 import { StatusControl } from './status-control';
 import { TaskPicker } from './task-picker';
 
@@ -18,14 +19,19 @@ export function OccurrenceDetail({
 	date,
 	item,
 	routineId,
+	onEdit,
+	onRemoved,
 }: {
 	date: string;
 	item: ScheduleItem;
 	routineId: string | null;
+	onEdit: () => void;
+	onRemoved: () => void;
 }) {
 	const { t } = useTranslation();
 	const actions = useOccurrenceActions(date, item);
 	const [picking, setPicking] = useState(false);
+	const [removing, setRemoving] = useState(false);
 	const routine = useRoutine(item.isOneOff ? null : routineId);
 	const routineItem = routine?.items.find((candidate) => candidate.id === item.itemId);
 	const daysLabel = routineItem
@@ -40,7 +46,19 @@ export function OccurrenceDetail({
 	return (
 		<section aria-label={item.name} className='flex flex-col gap-4 border-border border-t-2 pt-4'>
 			<div className='flex flex-col gap-2'>
-				<h3 className='font-head text-base'>{item.name}</h3>
+				<div className='flex items-start justify-between gap-2'>
+					<h3 className='font-head text-base'>{item.name}</h3>
+					<div className='flex shrink-0 gap-1'>
+						<Button variant='outline' size='xs' onClick={onEdit}>
+							<PencilIcon />
+							{t.calendar.form.edit}
+						</Button>
+						<Button variant='outline' size='xs' onClick={() => setRemoving(true)}>
+							<Trash2Icon />
+							{t.calendar.form.remove}
+						</Button>
+					</div>
+				</div>
 				<p className='text-muted-foreground text-xs tabular-nums'>
 					{item.startTime} – {item.endTime}
 				</p>
@@ -129,6 +147,14 @@ export function OccurrenceDetail({
 				label={t.calendar.detail.occurrenceStatus}
 				value={item.status}
 				onChange={actions.changeStatus}
+			/>
+
+			<RemoveItemDialog
+				open={removing}
+				onOpenChange={setRemoving}
+				date={date}
+				item={item}
+				onConfirm={(scope) => actions.removeItem(scope, onRemoved)}
 			/>
 		</section>
 	);
