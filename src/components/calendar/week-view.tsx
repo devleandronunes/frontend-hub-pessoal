@@ -1,9 +1,10 @@
 'use client';
 
-import { PlusIcon } from 'lucide-react';
+import { CalendarRangeIcon, PlusIcon } from 'lucide-react';
+import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { useNow } from '@/hooks/use-now';
 import { prefetchSchedule, useSchedule } from '@/hooks/use-schedule';
 import { useTranslation } from '@/hooks/use-translation';
@@ -102,6 +103,15 @@ function WeekContent({
 				onPrevious={() => shiftWeek(-1)}
 				onNext={() => shiftWeek(1)}
 				onToday={() => goTo(today ?? selectedDate)}
+				startActions={
+					<Link
+						href={`/calendar/routines?date=${selectedDate}`}
+						className={buttonVariants({ variant: 'outline', size: 'sm' })}
+					>
+						<CalendarRangeIcon />
+						{t.calendar.routines.link}
+					</Link>
+				}
 				endActions={
 					<Button
 						size='sm'

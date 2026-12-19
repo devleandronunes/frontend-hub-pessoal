@@ -27,6 +27,9 @@ export type ApiErrorCode =
 	| 'routine_item_invalid_kind'
 	| 'routine_item_task_with_activities'
 	| 'routine_item_too_many_activities'
+	| 'routine_overlap'
+	| 'routine_invalid_period'
+	| 'routine_start_date_required'
 	| 'internal_error'
 	| 'MaximumLengthValidator'
 	| 'NotEmptyValidator'
@@ -354,6 +357,63 @@ export const EN_US = {
 				routineNameTooLong: 'Use at most 80 characters',
 			},
 		},
+		routines: {
+			title: 'Routines',
+			link: 'Routines',
+			backToWeek: 'Back to the week',
+			newRoutine: 'New routine',
+			loadFailed: "Couldn't load the routines.",
+			empty: 'No routines yet',
+			emptyDescription: 'Create the first routine to start building your weekly schedule.',
+			timeline: 'Routine timeline',
+			status: { Scheduled: 'Scheduled', Current: 'In effect', Ended: 'Ended' },
+			summary: (count: number, days: string) =>
+				`${count} ${count === 1 ? 'item' : 'items'}${days ? ` · ${days}` : ''}`,
+			viewWeek: 'View week',
+			duplicate: 'Duplicate',
+			edit: 'Edit',
+			delete: 'Delete',
+			changesTitle: (name: string, previous: string) => `Changes in ${name} from ${previous}`,
+			noPrevious: 'There is no earlier routine to compare with.',
+			noChanges: 'No changes from the earlier routine.',
+			changedItem: (name: string, before: string, after: string) => `${name}: ${before} → ${after}`,
+			addedItem: (name: string, time: string) => `${name} (${time})`,
+			removedItem: (name: string) => name,
+			changeLabels: { changed: 'Changed', added: 'Added', removed: 'Removed' },
+			dialog: {
+				createTitle: 'New routine',
+				duplicateTitle: (name: string) => `Duplicate ${name}`,
+				editTitle: (name: string) => `Edit the validity of ${name}`,
+				name: 'Name',
+				startDate: 'Start date',
+				endDate: 'End date',
+				openEnded: 'No end date',
+				save: 'Save',
+				saving: 'Saving...',
+				saveFailed: "Couldn't save the routine.",
+				overlap: (name: string, period: string) => `Overlaps ${name} (${period}).`,
+				gapDays: (count: number) =>
+					`${count} ${count === 1 ? 'day' : 'days'} will be left without a routine.`,
+				gapFrom: (date: string) => `The days from ${date} on will be left without a routine.`,
+				errors: {
+					nameRequired: 'Enter a name',
+					nameTooLong: 'Use at most 80 characters',
+					startRequired: 'Pick a start date',
+					endInvalid: 'Pick a valid end date',
+					endBeforeStart: 'After the start date',
+				},
+			},
+			remove: {
+				title: (name: string) => `Delete ${name}?`,
+				impact: (items: number, occurrences: number) =>
+					`${items} ${items === 1 ? 'item' : 'items'} and ${occurrences} ${occurrences === 1 ? 'occurrence' : 'occurrences'} will be deleted. This can't be undone.`,
+				confirm: 'Delete',
+				currentTitle: "The routine in effect can't be deleted",
+				currentDescription: 'End it first by editing its validity, then delete it.',
+				editValidity: 'Edit validity',
+				failed: "Couldn't delete the routine.",
+			},
+		},
 	},
 	errors: {
 		offline: "Couldn't reach the server. Check your connection and try again.",
@@ -391,6 +451,9 @@ export const EN_US = {
 		routine_item_invalid_kind: 'The content type is invalid.',
 		routine_item_task_with_activities: "A task item can't have activities.",
 		routine_item_too_many_activities: 'Use at most 30 activities.',
+		routine_overlap: 'Another routine already covers part of this period.',
+		routine_invalid_period: "The end date can't be before the start date.",
+		routine_start_date_required: 'Enter the start date.',
 		internal_error: 'An unexpected error occurred. Try again later.',
 		MaximumLengthValidator: 'The text is too long.',
 		NotEmptyValidator: 'Fill in the required fields.',
