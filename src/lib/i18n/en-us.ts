@@ -65,6 +65,7 @@ export const EN_US = {
 	sidebar: {
 		notes: 'Notes',
 		calendar: 'Calendar',
+		mobileNavigation: 'Main navigation',
 		home: 'Home',
 		back: 'Back',
 		welcome: (username: string) => `Welcome, ${username}`,
@@ -413,6 +414,16 @@ export const EN_US = {
 				editValidity: 'Edit validity',
 				failed: "Couldn't delete the routine.",
 			},
+		},
+		compact: {
+			desktopOnlyTitle: 'Available on larger screens',
+			desktopOnlyDescription: 'Editing items and managing routines needs a larger screen.',
+			backToCalendar: 'Back to the calendar',
+			dayStrip: 'Days of the week',
+			dayLabel: (weekday: string, day: number, hasItems: boolean) =>
+				`${weekday} ${day}${hasItems ? ', has items' : ''}`,
+			dayTimeline: 'Schedule of the day',
+			sheetHandle: 'Drag down to close',
 		},
 	},
 	errors: {

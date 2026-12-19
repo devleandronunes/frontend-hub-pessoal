@@ -3,8 +3,10 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { type ApiStatus, AppSidebar } from '@/components/shell/app-sidebar';
+import { MobileTabBar } from '@/components/shell/mobile-tab-bar';
 import { Spinner } from '@/components/ui/spinner';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { useBreakpoint } from '@/hooks/use-breakpoint';
 import { useTranslation } from '@/hooks/use-translation';
 import { clearToken, getToken } from '@/lib/auth-token';
 import { getMe } from '@/services/auth-service';
@@ -13,6 +15,7 @@ import { getHealth } from '@/services/health-service';
 export default function AppLayout({ children }: { children: React.ReactNode }) {
 	const router = useRouter();
 	const { t } = useTranslation();
+	const breakpoint = useBreakpoint();
 	const [authStatus, setAuthStatus] = useState<'checking' | 'ok'>('checking');
 	const [username, setUsername] = useState<string | null>(null);
 	const [apiStatus, setApiStatus] = useState<ApiStatus>('loading');
@@ -60,8 +63,16 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 	return (
 		<TooltipProvider>
 			<div className='flex min-h-screen'>
-				<AppSidebar username={username} apiStatus={apiStatus} onLogout={handleLogout} />
-				<div className='flex-1 overflow-y-auto'>{children}</div>
+				{breakpoint !== 'mobile' && (
+					<AppSidebar
+						username={username}
+						apiStatus={apiStatus}
+						onLogout={handleLogout}
+						compact={breakpoint === 'tablet'}
+					/>
+				)}
+				<div className='min-w-0 flex-1 overflow-y-auto'>{children}</div>
+				{breakpoint === 'mobile' && <MobileTabBar onLogout={handleLogout} />}
 			</div>
 		</TooltipProvider>
 	);

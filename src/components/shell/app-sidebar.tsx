@@ -44,10 +44,12 @@ export function AppSidebar({
 	username,
 	apiStatus,
 	onLogout,
+	compact = false,
 }: {
 	username: string | null;
 	apiStatus: ApiStatus;
 	onLogout: () => void;
+	compact?: boolean;
 }) {
 	const { t } = useTranslation();
 	const pathname = usePathname();
@@ -77,11 +79,16 @@ export function AppSidebar({
 		</Tooltip>
 	);
 
-	if (!open) {
+	if (!open || compact) {
 		return (
-			<aside className='flex w-14 shrink-0 flex-col items-center justify-between border-border border-r-2 py-4'>
+			<aside
+				className={cn(
+					'flex shrink-0 flex-col items-center justify-between border-border border-r-2 py-4',
+					compact ? 'w-16' : 'w-14',
+				)}
+			>
 				<div className='flex flex-col items-center gap-6'>
-					{toggle}
+					{!compact && toggle}
 
 					<nav className='flex flex-col items-center gap-1'>
 						{activeService && <RailLink href='/' label={t.sidebar.home} icon={HouseIcon} />}

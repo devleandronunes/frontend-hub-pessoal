@@ -5,16 +5,21 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button, buttonVariants } from '@/components/ui/button';
+import { useBreakpoint } from '@/hooks/use-breakpoint';
 import { useNow } from '@/hooks/use-now';
 import { prefetchSchedule, useSchedule } from '@/hooks/use-schedule';
 import { useTranslation } from '@/hooks/use-translation';
 import { addDays, isIsoDate, startOfWeek, toIsoDate, weekDates } from '@/lib/calendar-dates';
 import { itemKey, type ScheduleDay } from '@/services/schedule-service';
+import { BottomSheet } from './bottom-sheet';
 import { DayPanel } from './day-panel';
+import { DayStrip } from './day-strip';
+import { DayTimeline } from './day-timeline';
+import { DesktopOnlyNotice } from './desktop-only-notice';
 import { type ItemDraft, ItemForm } from './item-form';
 import { OccurrenceDetail } from './occurrence-detail';
 import { ScheduleError } from './schedule-error';
-import { WeekGrid } from './week-grid';
+import { TABLET_HOUR_HEIGHT, WeekGrid } from './week-grid';
 import { WeekHeader } from './week-header';
 import { PanelSkeleton, WeekSkeleton } from './week-skeleton';
 
@@ -56,6 +61,9 @@ function WeekContent({
 	onNavigate: (date: string) => void;
 }) {
 	const { t } = useTranslation();
+	const breakpoint = useBreakpoint();
+	const isMobile = breakpoint === 'mobile';
+	const isTablet = breakpoint === 'tablet';
 	const dates = useMemo(() => weekDates(selectedDate), [selectedDate]);
 	const from = startOfWeek(selectedDate);
 	const to = addDays(from, 6);
@@ -95,15 +103,15 @@ function WeekContent({
 		goTo(addDays(dateRef.current, weeks * 7));
 	}
 
-	return (
-		<div className='flex h-screen flex-col'>
-			<WeekHeader
-				date={selectedDate}
-				routine={day?.routine ?? null}
-				onPrevious={() => shiftWeek(-1)}
-				onNext={() => shiftWeek(1)}
-				onToday={() => goTo(today ?? selectedDate)}
-				startActions={
+	const header = (
+		<WeekHeader
+			date={selectedDate}
+			routine={day?.routine ?? null}
+			onPrevious={() => shiftWeek(-1)}
+			onNext={() => shiftWeek(1)}
+			onToday={() => goTo(today ?? selectedDate)}
+			startActions={
+				isMobile ? undefined : (
 					<Link
 						href={`/calendar/routines?date=${selectedDate}`}
 						className={buttonVariants({ variant: 'outline', size: 'sm' })}
@@ -111,8 +119,10 @@ function WeekContent({
 						<CalendarRangeIcon />
 						{t.calendar.routines.link}
 					</Link>
-				}
-				endActions={
+				)
+			}
+			endActions={
+				isMobile ? undefined : (
 					<Button
 						size='sm'
 						onClick={() => {
@@ -123,16 +133,107 @@ function WeekContent({
 						<PlusIcon />
 						{t.calendar.form.newTitle}
 					</Button>
-				}
-			/>
+				)
+			}
+		/>
+	);
 
-			<div className='flex min-h-0 flex-1'>
-				<main className='min-w-0 flex-1 overflow-auto p-4'>
-					{error && (
-						<div className='mb-4'>
-							<ScheduleError message={error} onRetry={reload} retrying={loading} />
-						</div>
+	const errorBanner = error && (
+		<div className='mb-4'>
+			<ScheduleError message={error} onRetry={reload} retrying={loading} />
+		</div>
+	);
+
+	const detailPanel = (
+		<DayPanel
+			date={selectedDate}
+			day={day}
+			selectedKey={selectedKey}
+			onSelectItem={(key) => setSelected({ date: selectedDate, key })}
+			onAddItem={isMobile ? undefined : () => setMode('new')}
+			detail={
+				selectedItem && (
+					<OccurrenceDetail
+						key={itemKey(selectedItem)}
+						date={selectedDate}
+						item={selectedItem}
+						routineId={day?.routine?.id ?? null}
+						onEdit={() => setMode('edit')}
+						onRemoved={() => setSelected(null)}
+					/>
+				)
+			}
+		/>
+	);
+
+	const form = (
+		<ItemForm
+			mode={mode === 'edit' ? 'edit' : 'new'}
+			date={selectedDate}
+			day={day}
+			item={mode === 'edit' ? (selectedItem ?? undefined) : undefined}
+			onDraftChange={mode === 'new' ? setDraft : undefined}
+			onCancel={() => setMode('detail')}
+			onSaved={(saved) => {
+				setMode('detail');
+				setSelected(saved ? { date: selectedDate, key: itemKey(saved) } : null);
+			}}
+		/>
+	);
+
+	if (isMobile) {
+		return (
+			<div className='flex min-h-screen flex-col pb-16'>
+				{header}
+				<DayStrip
+					dates={dates}
+					days={days}
+					selectedDate={selectedDate}
+					today={today}
+					onSelectDay={(date) => {
+						setSelected(null);
+						setMode('detail');
+						onNavigate(date);
+					}}
+					onPrevious={() => shiftWeek(-1)}
+					onNext={() => shiftWeek(1)}
+				/>
+				<main className='flex-1 p-3'>
+					{errorBanner}
+					{isInitialLoad && <WeekSkeleton />}
+					{schedule && (
+						<DayTimeline
+							day={day}
+							isToday={selectedDate === today}
+							now={now}
+							selectedKey={selectedKey}
+							onSelectItem={(key) => {
+								setSelected({ date: selectedDate, key });
+								setMode('detail');
+							}}
+						/>
 					)}
+				</main>
+				<BottomSheet
+					open={selectedItem !== null}
+					title={t.calendar.panel.label}
+					onClose={() => {
+						setSelected(null);
+						setMode('detail');
+					}}
+				>
+					{mode === 'detail' ? detailPanel : <DesktopOnlyNotice onBack={() => setMode('detail')} />}
+				</BottomSheet>
+			</div>
+		);
+	}
+
+	return (
+		<div className={isTablet ? 'flex min-h-screen flex-col' : 'flex h-screen flex-col'}>
+			{header}
+			<div className={isTablet ? 'flex min-h-0 flex-1 flex-col' : 'flex min-h-0 flex-1'}>
+				<main className='min-w-0 flex-1 overflow-auto p-4'>
+					{errorBanner}
 					{isInitialLoad && <WeekSkeleton />}
 					{schedule && (
 						<WeekGrid
@@ -142,6 +243,8 @@ function WeekContent({
 							selectedKey={selectedKey}
 							today={today}
 							now={now}
+							compact={isTablet}
+							hourHeight={isTablet ? TABLET_HOUR_HEIGHT : undefined}
 							ghost={mode === 'new' && draft ? { date: selectedDate, ...draft } : null}
 							onSelectDay={(date) => {
 								setSelected(null);
@@ -161,44 +264,13 @@ function WeekContent({
 
 				<aside
 					aria-label={t.calendar.panel.label}
-					className='w-[360px] shrink-0 overflow-y-auto border-border border-l-2'
+					className={
+						isTablet
+							? 'w-full shrink-0 border-border border-t-2'
+							: 'w-[360px] shrink-0 overflow-y-auto border-border border-l-2'
+					}
 				>
-					{isInitialLoad ? (
-						<PanelSkeleton />
-					) : mode !== 'detail' ? (
-						<ItemForm
-							mode={mode}
-							date={selectedDate}
-							day={day}
-							item={mode === 'edit' ? (selectedItem ?? undefined) : undefined}
-							onDraftChange={mode === 'new' ? setDraft : undefined}
-							onCancel={() => setMode('detail')}
-							onSaved={(saved) => {
-								setMode('detail');
-								setSelected(saved ? { date: selectedDate, key: itemKey(saved) } : null);
-							}}
-						/>
-					) : (
-						<DayPanel
-							date={selectedDate}
-							day={day}
-							selectedKey={selectedKey}
-							onSelectItem={(key) => setSelected({ date: selectedDate, key })}
-							onAddItem={() => setMode('new')}
-							detail={
-								selectedItem && (
-									<OccurrenceDetail
-										key={itemKey(selectedItem)}
-										date={selectedDate}
-										item={selectedItem}
-										routineId={day?.routine?.id ?? null}
-										onEdit={() => setMode('edit')}
-										onRemoved={() => setSelected(null)}
-									/>
-								)
-							}
-						/>
-					)}
+					{isInitialLoad ? <PanelSkeleton /> : mode !== 'detail' ? form : detailPanel}
 				</aside>
 			</div>
 		</div>

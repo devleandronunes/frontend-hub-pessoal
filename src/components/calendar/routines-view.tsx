@@ -13,6 +13,7 @@ import {
 	EmptyMedia,
 	EmptyTitle,
 } from '@/components/ui/empty';
+import { useBreakpoint } from '@/hooks/use-breakpoint';
 import { useNow } from '@/hooks/use-now';
 import { useRoutineBoard } from '@/hooks/use-routine-board';
 import { useTranslation } from '@/hooks/use-translation';
@@ -21,6 +22,7 @@ import { getErrorMessage } from '@/lib/error-message';
 import { previousRoutine, routineStatus, sortRecentFirst } from '@/lib/routine-status';
 import { deleteRoutine } from '@/services/routines-service';
 import { DeleteRoutineDialog } from './delete-routine-dialog';
+import { DesktopOnlyNotice } from './desktop-only-notice';
 import { RoutineCard } from './routine-card';
 import { RoutineChanges } from './routine-changes';
 import { RoutineDialog, type RoutineDialogState } from './routine-dialog';
@@ -33,6 +35,7 @@ export function RoutinesView() {
 	const searchParams = useSearchParams();
 	const { t } = useTranslation();
 	const text = t.calendar.routines;
+	const breakpoint = useBreakpoint();
 	const now = useNow();
 	const today = now ? toIsoDate(now) : null;
 	const dateParam = searchParams.get('date');
@@ -83,6 +86,12 @@ export function RoutinesView() {
 		} catch (caught) {
 			setActionError(getErrorMessage(caught, text.remove.failed));
 		}
+	}
+
+	if (breakpoint === 'mobile') {
+		return (
+			<DesktopOnlyNotice backHref={returnDate ? `/calendar?date=${returnDate}` : '/calendar'} />
+		);
 	}
 
 	return (

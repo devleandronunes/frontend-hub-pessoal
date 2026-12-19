@@ -30,6 +30,7 @@ export const PT_BR: Messages = {
 	sidebar: {
 		notes: 'Notas',
 		calendar: 'Calendário',
+		mobileNavigation: 'Navegação principal',
 		home: 'Início',
 		back: 'Voltar',
 		welcome: (username) => `Olá, ${username}`,
@@ -377,6 +378,15 @@ export const PT_BR: Messages = {
 				editValidity: 'Editar vigência',
 				failed: 'Não foi possível apagar a rotina.',
 			},
+		},
+		compact: {
+			desktopOnlyTitle: 'Disponível em telas maiores',
+			desktopOnlyDescription: 'Editar itens e gerir rotinas precisa de uma tela maior.',
+			backToCalendar: 'Voltar ao calendário',
+			dayStrip: 'Dias da semana',
+			dayLabel: (weekday, day, hasItems) => `${weekday} ${day}${hasItems ? ', com itens' : ''}`,
+			dayTimeline: 'Cronograma do dia',
+			sheetHandle: 'Arraste para baixo para fechar',
 		},
 	},
 	errors: {
