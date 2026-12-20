@@ -215,3 +215,19 @@ test('remove só neste dia e preserva os outros', async ({ page }) => {
 		dayColumn(page, '2026-12-17').getByRole('button', { name: /^Trabalhar/ }),
 	).toHaveCount(1);
 });
+
+test('bloqueia "Só este dia" ao mudar o conteúdo para atividades', async ({ page }) => {
+	await openCalendar(page);
+	await selectItem(page, '2026-12-18', 'Estudar C#');
+	await page.getByRole('button', { name: 'Edit' }).click();
+
+	await page.getByRole('button', { name: 'Activities' }).click();
+	await page.getByRole('button', { name: 'Add activity' }).click();
+	await page.getByRole('textbox', { name: 'Activity 1' }).fill('Ler e-mail');
+
+	await expect(page.getByRole('radio', { name: /Only this day/ })).toBeDisabled();
+	await expect(page.getByRole('radio', { name: /From this day on/ })).toBeChecked();
+	await expect(
+		page.getByText('Days, content and activities change from this day on or in the whole routine.'),
+	).toBeVisible();
+});

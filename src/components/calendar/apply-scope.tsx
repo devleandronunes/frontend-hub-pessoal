@@ -23,6 +23,7 @@ export function ApplyScopeField({
 	newRoutineNameError,
 	preview,
 	locked,
+	onlyThisDayBlocked = false,
 	error,
 }: {
 	date: string;
@@ -34,6 +35,7 @@ export function ApplyScopeField({
 	newRoutineNameError?: string;
 	preview: PreviewState;
 	locked: boolean;
+	onlyThisDayBlocked?: boolean;
 	error?: string | null;
 }) {
 	const { t, locale } = useTranslation();
@@ -83,6 +85,7 @@ export function ApplyScopeField({
 								name='apply-scope'
 								value={option.value}
 								checked={scope === option.value}
+								disabled={option.value === 'OnlyThisDay' && onlyThisDayBlocked}
 								onChange={() => onScopeChange(option.value)}
 								className='accent-primary'
 							/>
@@ -90,6 +93,9 @@ export function ApplyScopeField({
 						</span>
 						{scope === option.value && (
 							<span className='pl-6 text-muted-foreground text-xs'>{hints[option.value]}</span>
+						)}
+						{option.value === 'OnlyThisDay' && onlyThisDayBlocked && (
+							<span className='pl-6 text-muted-foreground text-xs'>{form.onlyThisDayBlocked}</span>
 						)}
 					</label>
 				))

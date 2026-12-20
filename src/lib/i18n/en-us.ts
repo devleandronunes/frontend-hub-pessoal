@@ -313,6 +313,8 @@ export const EN_US = {
 			templateLabel: (position: number) => `Activity ${position}`,
 			removeTemplate: (position: number) => `Remove activity ${position}`,
 			lockedForOneDay: "Days and content can't be changed for a single day.",
+			onlyThisDayBlocked:
+				'Days, content and activities change from this day on or in the whole routine.',
 			applyTo: 'Apply to',
 			scopeOnlyThisDay: 'Only this day',
 			scopeFromThisDay: 'From this day on',

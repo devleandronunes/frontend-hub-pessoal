@@ -177,7 +177,18 @@ function ItemFormBody({
 	const errors: ItemFormErrors = submitted ? validation.errors : {};
 	const oneDayOnly = values.scope === 'OnlyThisDay';
 	const lockedForOneDay = oneDayOnly && !isNew;
+	const contentChanged =
+		!isNew &&
+		(values.kind !== initial.kind ||
+			values.days.join() !== initial.days.join() ||
+			values.activities.join('\n') !== initial.activities.join('\n'));
 	const startsToday = routine.startDate === date;
+
+	useEffect(() => {
+		if (contentChanged && values.scope === 'OnlyThisDay') {
+			setValues((current) => ({ ...current, scope: 'FromThisDay' }));
+		}
+	}, [contentChanged, values.scope]);
 
 	function update<K extends keyof ItemFormValues>(key: K, value: ItemFormValues[K]) {
 		setValues((current) => ({ ...current, [key]: value }));
@@ -454,6 +465,7 @@ function ItemFormBody({
 				routine={routine}
 				scope={values.scope}
 				onScopeChange={(scope: ApplyScope) => update('scope', scope)}
+				onlyThisDayBlocked={contentChanged}
 				newRoutineName={values.newRoutineName}
 				onNewRoutineNameChange={(name) => update('newRoutineName', name)}
 				newRoutineNameError={errorText('newRoutineName')}

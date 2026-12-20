@@ -279,6 +279,8 @@ export const PT_BR: Messages = {
 			templateLabel: (position) => `Atividade ${position}`,
 			removeTemplate: (position) => `Remover atividade ${position}`,
 			lockedForOneDay: 'Dias e conteúdo não mudam para um dia só.',
+			onlyThisDayBlocked:
+				'Dias, conteúdo e atividades mudam deste dia em diante ou na rotina toda.',
 			applyTo: 'Aplicar a',
 			scopeOnlyThisDay: 'Só este dia',
 			scopeFromThisDay: 'Deste dia em diante',
