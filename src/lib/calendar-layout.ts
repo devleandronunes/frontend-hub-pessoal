@@ -1,8 +1,8 @@
 import { timeToMinutes } from '@/lib/calendar-dates';
 import type { ScheduleItem } from '@/services/schedule-service';
 
-export const WINDOW_START_MINUTES = 7 * 60;
-export const WINDOW_END_MINUTES = 20 * 60;
+export const WINDOW_START_MINUTES = 6 * 60;
+export const WINDOW_END_MINUTES = 24 * 60;
 export const MIN_BLOCK_MINUTES = 30;
 
 export type PlacedItem = {

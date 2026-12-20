@@ -72,7 +72,7 @@ test('distribui itens sobrepostos em faixas lado a lado', () => {
 		item('A', '09:00', '10:00'),
 		item('B', '09:30', '10:30'),
 		item('C', '11:00', '12:00'),
-		item('Fora', '20:30', '21:00'),
+		item('Fora', '03:00', '04:00'),
 	]);
 
 	expect(placed.map((entry) => [entry.item.name, entry.lane, entry.lanes])).toEqual([
