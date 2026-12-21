@@ -10,7 +10,8 @@
 		"format": "biome check --write",
 		"typecheck": "tsc --noEmit",
 		"test:e2e": "playwright test",
-		"test:e2e:headed": "playwright test --headed"
+		"test:e2e:headed": "playwright test --headed",
+		"test:calendar": "playwright test -c playwright.calendar.config.ts"
 	},
 	"dependencies": {
 		"@base-ui/react": "^1.6.0",
@@ -36,7 +37,8 @@
 		"remark-gfm": "4.0.1",
 		"shadcn": "^4.15.0",
 		"tailwind-merge": "^3.6.0",
-		"tw-animate-css": "^1.4.0"
+		"tw-animate-css": "^1.4.0",
+		"zod": "^4.6.7"
 	},
 	"devDependencies": {
 		"@axe-core/playwright": "^4.13.0",

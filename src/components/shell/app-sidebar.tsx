@@ -1,6 +1,7 @@
 'use client';
 
 import {
+	CalendarDaysIcon,
 	ChevronsLeftIcon,
 	ChevronsRightIcon,
 	HouseIcon,
@@ -18,9 +19,12 @@ import { useTranslation } from '@/hooks/use-translation';
 import { cn } from '@/lib/utils';
 import packageJson from '../../../package.json';
 
-type Service = { id: 'notes'; href: string; icon: LucideIcon };
+type Service = { id: 'notes' | 'calendar'; href: string; icon: LucideIcon };
 
-const services: Service[] = [{ id: 'notes', href: '/notes', icon: NotebookTextIcon }];
+const services: Service[] = [
+	{ id: 'notes', href: '/notes', icon: NotebookTextIcon },
+	{ id: 'calendar', href: '/calendar', icon: CalendarDaysIcon },
+];
 
 export type ApiStatus = 'loading' | 'ok' | 'error';
 
@@ -40,10 +44,12 @@ export function AppSidebar({
 	username,
 	apiStatus,
 	onLogout,
+	compact = false,
 }: {
 	username: string | null;
 	apiStatus: ApiStatus;
 	onLogout: () => void;
+	compact?: boolean;
 }) {
 	const { t } = useTranslation();
 	const pathname = usePathname();
@@ -73,11 +79,16 @@ export function AppSidebar({
 		</Tooltip>
 	);
 
-	if (!open) {
+	if (!open || compact) {
 		return (
-			<aside className='flex w-14 shrink-0 flex-col items-center justify-between border-border border-r-2 py-4'>
+			<aside
+				className={cn(
+					'flex shrink-0 flex-col items-center justify-between border-border border-r-2 py-4',
+					compact ? 'w-16' : 'w-14',
+				)}
+			>
 				<div className='flex flex-col items-center gap-6'>
-					{toggle}
+					{!compact && toggle}
 
 					<nav className='flex flex-col items-center gap-1'>
 						{activeService && <RailLink href='/' label={t.sidebar.home} icon={HouseIcon} />}
@@ -141,20 +152,20 @@ export function AppSidebar({
 				</div>
 
 				<nav className='flex flex-col gap-1'>
-					{activeService ? (
-						<>
-							<Link
-								href='/'
-								className='flex items-center gap-2 py-1 text-muted-foreground text-sm hover:text-foreground'
-							>
-								← {t.sidebar.back}
-							</Link>
-							<span className='rounded bg-accent px-3 py-2 font-medium text-sm'>
-								{t.sidebar[activeService.id]}
+					{activeService && (
+						<Link
+							href='/'
+							className='flex items-center gap-2 py-1 text-muted-foreground text-sm hover:text-foreground'
+						>
+							← {t.sidebar.back}
+						</Link>
+					)}
+					{services.map((service) =>
+						service.id === activeService?.id ? (
+							<span key={service.id} className='rounded bg-accent px-3 py-2 font-medium text-sm'>
+								{t.sidebar[service.id]}
 							</span>
-						</>
-					) : (
-						services.map((service) => (
+						) : (
 							<Link
 								key={service.id}
 								href={service.href}
@@ -162,7 +173,7 @@ export function AppSidebar({
 							>
 								{t.sidebar[service.id]}
 							</Link>
-						))
+						),
 					)}
 				</nav>
 			</div>

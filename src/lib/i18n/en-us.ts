@@ -7,6 +7,29 @@ export type ApiErrorCode =
 	| 'note_folder_not_found'
 	| 'note_title_taken'
 	| 'note_title_taken_in_target'
+	| 'task_note_not_found'
+	| 'occurrence_task_not_found'
+	| 'occurrence_kind_mismatch'
+	| 'schedule_invalid_window'
+	| 'schedule_invalid_scope'
+	| 'schedule_invalid_action'
+	| 'schedule_date_required'
+	| 'schedule_item_required'
+	| 'no_active_routine'
+	| 'task_not_allowed_for_kind'
+	| 'days_not_editable_for_one_day'
+	| 'kind_not_editable_for_one_day'
+	| 'activities_not_editable_for_one_day'
+	| 'one_off_requires_only_this_day'
+	| 'routine_item_invalid_time_range'
+	| 'routine_item_days_required'
+	| 'routine_item_invalid_day'
+	| 'routine_item_invalid_kind'
+	| 'routine_item_task_with_activities'
+	| 'routine_item_too_many_activities'
+	| 'routine_overlap'
+	| 'routine_invalid_period'
+	| 'routine_start_date_required'
 	| 'internal_error'
 	| 'MaximumLengthValidator'
 	| 'NotEmptyValidator'
@@ -41,6 +64,8 @@ export const EN_US = {
 	},
 	sidebar: {
 		notes: 'Notes',
+		calendar: 'Calendar',
+		mobileNavigation: 'Main navigation',
 		home: 'Home',
 		back: 'Back',
 		welcome: (username: string) => `Welcome, ${username}`,
@@ -180,6 +205,230 @@ export const EN_US = {
 		noCommits: 'No commits yet.',
 		filesCount: (count: number) => `${count} file(s)`,
 	},
+	calendar: {
+		title: 'Calendar',
+		loadFailed: "Couldn't load the schedule.",
+		retry: 'Try again',
+		today: 'Today',
+		previousWeek: 'Previous week',
+		nextWeek: 'Next week',
+		weekNumber: (week: number) => `Week ${week}`,
+		routineInEffect: (name: string) => `${name} · in effect`,
+		noRoutine: 'No routine in effect',
+		period: (start: string, end: string | null) =>
+			end ? `${start} to ${end}` : `${start} onwards`,
+		weekGrid: 'Weekly schedule',
+		outsideWindow: (count: number) => `+${count} outside the window`,
+		now: 'Now',
+		activitiesCount: (count: number) => `${count} ${count === 1 ? 'activity' : 'activities'}`,
+		overriddenToday: 'Changed only on this day',
+		oneOff: 'Only this day',
+		blockLabel: (name: string, start: string, end: string) => `${name}, ${start} to ${end}`,
+		status: {
+			Todo: 'To do',
+			InProgress: 'In progress',
+			Done: 'Done',
+		},
+		days: {
+			Monday: 'Monday',
+			Tuesday: 'Tuesday',
+			Wednesday: 'Wednesday',
+			Thursday: 'Thursday',
+			Friday: 'Friday',
+			Saturday: 'Saturday',
+			Sunday: 'Sunday',
+		},
+		daysShort: {
+			Monday: 'Mon',
+			Tuesday: 'Tue',
+			Wednesday: 'Wed',
+			Thursday: 'Thu',
+			Friday: 'Fri',
+			Saturday: 'Sat',
+			Sunday: 'Sun',
+		},
+		panel: {
+			dayTitle: (weekday: string, date: string) => `${weekday} · ${date}`,
+			itemsCount: (count: number) => `${count} ${count === 1 ? 'item' : 'items'}`,
+			label: 'Day details',
+			addItem: 'Add item',
+			freeDay: 'Free day',
+			freeDayDescription: 'Nothing is scheduled for this day.',
+			noRoutineDescription: 'There is no routine in effect on this day.',
+			selectItem: 'Select an item to see its details.',
+		},
+		detail: {
+			taskLabel: 'Task for this occurrence',
+			change: 'Change',
+			noteLabel: 'Note',
+			openNote: 'Open note',
+			noNote: 'No linked note',
+			linkNote: 'Link a note',
+			chooseNote: 'Choose a note',
+			taskStatus: 'Task',
+			occurrenceStatus: 'This occurrence',
+			suggestion: (title: string) => `Continue: ${title}`,
+			use: 'Use',
+			chooseTask: 'Choose a task',
+			noTask: 'No task',
+			searchTasks: 'Search tasks',
+			tasksLoading: 'Loading tasks...',
+			noTasksFound: 'No tasks found.',
+			newTask: 'New task',
+			newTaskTitle: 'Task title',
+			noteOptional: 'Note (optional)',
+			withoutNote: 'No note',
+			createAndUse: 'Create and use',
+			activities: 'Activities',
+			dayActivities: 'Day activities',
+			activitiesProgress: (done: number, total: number) => `${done} of ${total}`,
+			addActivity: 'Add activity',
+			newActivityTitle: 'Activity title',
+			removeActivity: (title: string) => `Remove ${title}`,
+			everyDay: 'Every day',
+			daysRange: (first: string, last: string) => `${first} to ${last}`,
+			onlyToday: 'Only today',
+			statusFailed: "Couldn't change the status.",
+			taskFailed: "Couldn't change the task.",
+			taskStatusFailed: "Couldn't change the task status.",
+			activityFailed: "Couldn't update the activities.",
+			noteFailed: "Couldn't link the note.",
+			tasksFailed: "Couldn't load the tasks.",
+			notesFailed: "Couldn't load the notes.",
+		},
+		form: {
+			newTitle: 'New item',
+			editTitle: 'Edit item',
+			name: 'Name',
+			start: 'Start',
+			end: 'End',
+			days: 'Days of the week',
+			content: 'Content',
+			kindTask: 'Task',
+			kindActivities: 'Activities',
+			taskHint: 'The task is chosen on each occurrence.',
+			firstTask: 'Task for this day (optional)',
+			noTask: 'No task',
+			templatesTitle: 'Template activities',
+			addTemplate: 'Add activity',
+			templateLabel: (position: number) => `Activity ${position}`,
+			removeTemplate: (position: number) => `Remove activity ${position}`,
+			lockedForOneDay: "Days and content can't be changed for a single day.",
+			onlyThisDayBlocked:
+				'Days, content and template activities change from this day on or in the whole routine. To add an activity to just this day, use the day panel.',
+			applyTo: 'Apply to',
+			scopeOnlyThisDay: 'Only this day',
+			scopeFromThisDay: 'From this day on',
+			scopeWholeRoutine: 'The whole routine',
+			oneOffScope: 'This item exists only on this day.',
+			hintOnlyThisDay: (date: string) => `Changes only ${date}. The other days stay as they are.`,
+			hintFromThisDay: (name: string, date: string, previous: string, previousDay: string) =>
+				`Creates ${name} from ${date}. ${previous} stays in effect until ${previousDay}.`,
+			hintFromFirstDay: (routine: string) =>
+				`${routine} starts on this day, so the change applies to the whole routine.`,
+			hintWholeRoutine: (name: string, period: string) =>
+				`Changes ${name} on every day: ${period}.`,
+			newRoutineName: 'New routine name',
+			previewLoading: 'Checking the impact...',
+			previewSummary: (routine: string | null, moved: number) =>
+				`${routine ? `Creates ${routine}, moves` : 'Moves'} ${moved} ${moved === 1 ? 'occurrence' : 'occurrences'}`,
+			previewFailed: "Couldn't check the impact.",
+			save: 'Save',
+			saving: 'Saving...',
+			saveFailed: "Couldn't save the item.",
+			noRoutineTitle: 'No routine in effect',
+			noRoutineDescription: (date: string) =>
+				`There is no routine on ${date}. Create one to add items.`,
+			createRoutine: 'Create a routine',
+			edit: 'Edit',
+			remove: 'Remove',
+			removeTitle: 'Remove this item?',
+			removeDescription: (name: string) => `Choose where to remove "${name}".`,
+			removeOnlyThisDay: (date: string) => `Hides the item on ${date} only.`,
+			removeImpact: (count: number) =>
+				`${count} ${count === 1 ? 'occurrence' : 'occurrences'} will be deleted.`,
+			removeConfirm: 'Remove',
+			removeFailed: "Couldn't remove the item.",
+			errors: {
+				nameRequired: 'Enter a name',
+				nameTooLong: 'Use at most 120 characters',
+				timeInvalid: 'Use the HH:MM format',
+				endAfterStart: 'After the start',
+				daysRequired: 'Pick at least one day',
+				activityRequired: 'Fill in or remove the activity',
+				activityTooLong: 'Use at most 120 characters',
+				routineNameRequired: 'Enter a name for the new routine',
+				routineNameTooLong: 'Use at most 80 characters',
+			},
+		},
+		routines: {
+			title: 'Routines',
+			link: 'Routines',
+			backToWeek: 'Back to the week',
+			newRoutine: 'New routine',
+			loadFailed: "Couldn't load the routines.",
+			empty: 'No routines yet',
+			emptyDescription: 'Create the first routine to start building your weekly schedule.',
+			timeline: 'Routine timeline',
+			status: { Scheduled: 'Scheduled', Current: 'In effect', Ended: 'Ended' },
+			summary: (count: number, days: string) =>
+				`${count} ${count === 1 ? 'item' : 'items'}${days ? ` · ${days}` : ''}`,
+			viewWeek: 'View week',
+			duplicate: 'Duplicate',
+			edit: 'Edit',
+			delete: 'Delete',
+			changesTitle: (name: string, previous: string) => `Changes in ${name} from ${previous}`,
+			noPrevious: 'There is no earlier routine to compare with.',
+			noChanges: 'No changes from the earlier routine.',
+			changedItem: (name: string, before: string, after: string) => `${name}: ${before} → ${after}`,
+			addedItem: (name: string, time: string) => `${name} (${time})`,
+			removedItem: (name: string) => name,
+			changeLabels: { changed: 'Changed', added: 'Added', removed: 'Removed' },
+			dialog: {
+				createTitle: 'New routine',
+				duplicateTitle: (name: string) => `Duplicate ${name}`,
+				editTitle: (name: string) => `Edit the validity of ${name}`,
+				name: 'Name',
+				startDate: 'Start date',
+				endDate: 'End date',
+				openEnded: 'No end date',
+				save: 'Save',
+				saving: 'Saving...',
+				saveFailed: "Couldn't save the routine.",
+				overlap: (name: string, period: string) => `Overlaps ${name} (${period}).`,
+				gapDays: (count: number) =>
+					`${count} ${count === 1 ? 'day' : 'days'} will be left without a routine.`,
+				gapFrom: (date: string) => `The days from ${date} on will be left without a routine.`,
+				errors: {
+					nameRequired: 'Enter a name',
+					nameTooLong: 'Use at most 80 characters',
+					startRequired: 'Pick a start date',
+					endInvalid: 'Pick a valid end date',
+					endBeforeStart: 'After the start date',
+				},
+			},
+			remove: {
+				title: (name: string) => `Delete ${name}?`,
+				impact: (items: number, occurrences: number) =>
+					`${items} ${items === 1 ? 'item' : 'items'} and ${occurrences} ${occurrences === 1 ? 'occurrence' : 'occurrences'} will be deleted. This can't be undone.`,
+				confirm: 'Delete',
+				currentTitle: "The routine in effect can't be deleted",
+				currentDescription: 'End it first by editing its validity, then delete it.',
+				editValidity: 'Edit validity',
+				failed: "Couldn't delete the routine.",
+			},
+		},
+		compact: {
+			desktopOnlyTitle: 'Available on larger screens',
+			desktopOnlyDescription: 'Editing items and managing routines needs a larger screen.',
+			backToCalendar: 'Back to the calendar',
+			dayStrip: 'Days of the week',
+			dayLabel: (weekday: string, day: number, hasItems: boolean) =>
+				`${weekday} ${day}${hasItems ? ', has items' : ''}`,
+			dayTimeline: 'Schedule of the day',
+			sheetHandle: 'Drag down to close',
+		},
+	},
 	errors: {
 		offline: "Couldn't reach the server. Check your connection and try again.",
 		sessionExpired: 'Your session expired. Log in again.',
@@ -196,6 +445,29 @@ export const EN_US = {
 		note_folder_not_found: 'The destination folder no longer exists.',
 		note_title_taken: 'A note with this title already exists in the same folder.',
 		note_title_taken_in_target: 'A note with this title already exists in the target folder.',
+		task_note_not_found: 'The linked note no longer exists.',
+		occurrence_task_not_found: 'The chosen task no longer exists.',
+		occurrence_kind_mismatch: 'Tasks only fit task items, and activities only fit activity items.',
+		schedule_invalid_window: 'The requested period is invalid. Use at most 31 days.',
+		schedule_invalid_scope: 'Choose where the change applies.',
+		schedule_invalid_action: 'The requested action is invalid.',
+		schedule_date_required: 'Pick a date.',
+		schedule_item_required: 'Pick an item.',
+		no_active_routine: 'There is no routine in effect on this day.',
+		task_not_allowed_for_kind: 'Only task items can have a task.',
+		days_not_editable_for_one_day: "The days of the week can't be changed for a single day.",
+		kind_not_editable_for_one_day: "The content type can't be changed for a single day.",
+		activities_not_editable_for_one_day: "The activities can't be changed for a single day.",
+		one_off_requires_only_this_day: 'A one-day item can only be changed for that day.',
+		routine_item_invalid_time_range: 'The end must be after the start.',
+		routine_item_days_required: 'Choose at least one day of the week.',
+		routine_item_invalid_day: 'One of the days of the week is invalid.',
+		routine_item_invalid_kind: 'The content type is invalid.',
+		routine_item_task_with_activities: "A task item can't have activities.",
+		routine_item_too_many_activities: 'Use at most 30 activities.',
+		routine_overlap: 'Another routine already covers part of this period.',
+		routine_invalid_period: "The end date can't be before the start date.",
+		routine_start_date_required: 'Enter the start date.',
 		internal_error: 'An unexpected error occurred. Try again later.',
 		MaximumLengthValidator: 'The text is too long.',
 		NotEmptyValidator: 'Fill in the required fields.',

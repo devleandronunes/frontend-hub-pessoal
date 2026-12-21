@@ -8,11 +8,13 @@ type ProblemBody = {
 
 export class ApiError extends Error {
 	status: number | null;
+	code: ApiErrorCode | undefined;
 
-	constructor(message: string, status: number | null) {
+	constructor(message: string, status: number | null, code?: ApiErrorCode) {
 		super(message);
 		this.name = 'ApiError';
 		this.status = status;
+		this.code = code;
 	}
 }
 
@@ -65,5 +67,9 @@ function toApiError(error: unknown) {
 	const body: ProblemBody | null =
 		typeof data === 'object' && data !== null && !(data instanceof Blob) ? data : null;
 
-	return new ApiError(translateProblem(body) ?? getMessages().errors.requestFailed(status), status);
+	return new ApiError(
+		translateProblem(body) ?? getMessages().errors.requestFailed(status),
+		status,
+		body?.code,
+	);
 }
