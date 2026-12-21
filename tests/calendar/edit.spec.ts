@@ -228,6 +228,8 @@ test('bloqueia "Só este dia" ao mudar o conteúdo para atividades', async ({ pa
 	await expect(page.getByRole('radio', { name: /Only this day/ })).toBeDisabled();
 	await expect(page.getByRole('radio', { name: /From this day on/ })).toBeChecked();
 	await expect(
-		page.getByText('Days, content and activities change from this day on or in the whole routine.'),
+		page.getByText(
+			/Days, content and template activities change from this day on or in the whole routine/,
+		),
 	).toBeVisible();
 });

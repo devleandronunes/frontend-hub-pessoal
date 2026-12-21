@@ -44,7 +44,7 @@ export type ScheduleItem = {
 	status: WorkStatus;
 	task: TaskSummary | null;
 	suggestedTask: TaskSummary | null;
-	activities: ScheduleActivity[] | null;
+	activities: ScheduleActivity[];
 	isOneOff: boolean;
 	isOverridden: boolean;
 };

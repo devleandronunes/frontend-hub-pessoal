@@ -8,10 +8,15 @@ import { statusBlockClasses } from './status-style';
 
 export function itemSubtitle(item: ScheduleItem, activitiesLabel: (count: number) => string) {
 	if (item.kind === 'Activities') {
-		return activitiesLabel((item.activities ?? []).length);
+		return activitiesLabel(item.activities.length);
 	}
 
-	return item.task?.title ?? null;
+	const parts = [
+		item.task?.title,
+		item.activities.length > 0 && activitiesLabel(item.activities.length),
+	];
+
+	return parts.filter(Boolean).join(' · ') || null;
 }
 
 export function ScheduleBlock({

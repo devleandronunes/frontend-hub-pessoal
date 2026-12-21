@@ -246,6 +246,7 @@ export const PT_BR: Messages = {
 			withoutNote: 'Sem nota',
 			createAndUse: 'Criar e usar',
 			activities: 'Atividades',
+			dayActivities: 'Atividades do dia',
 			activitiesProgress: (done, total) => `${done} de ${total}`,
 			addActivity: 'Adicionar atividade',
 			newActivityTitle: 'Título da atividade',
@@ -280,7 +281,7 @@ export const PT_BR: Messages = {
 			removeTemplate: (position) => `Remover atividade ${position}`,
 			lockedForOneDay: 'Dias e conteúdo não mudam para um dia só.',
 			onlyThisDayBlocked:
-				'Dias, conteúdo e atividades mudam deste dia em diante ou na rotina toda.',
+				'Dias, conteúdo e atividades-modelo mudam deste dia em diante ou na rotina toda. Para acrescentar uma atividade só neste dia, use o painel do dia.',
 			applyTo: 'Aplicar a',
 			scopeOnlyThisDay: 'Só este dia',
 			scopeFromThisDay: 'Deste dia em diante',

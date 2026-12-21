@@ -9,12 +9,14 @@ import { cn } from '@/lib/utils';
 import type { ScheduleActivity } from '@/services/schedule-service';
 
 export function ActivityChecklist({
+	title: heading,
 	activities,
 	canEdit,
 	onToggle,
 	onAdd,
 	onRemove,
 }: {
+	title: string;
 	activities: ScheduleActivity[];
 	canEdit: boolean;
 	onToggle: (activity: ScheduleActivity) => void;
@@ -39,7 +41,7 @@ export function ActivityChecklist({
 	return (
 		<section className='flex flex-col gap-2'>
 			<div className='flex items-baseline justify-between'>
-				<h3 className='font-head text-sm'>{t.calendar.detail.activities}</h3>
+				<h3 className='font-head text-sm'>{heading}</h3>
 				<span className='text-muted-foreground text-xs'>
 					{t.calendar.detail.activitiesProgress(done, activities.length)}
 				</span>
@@ -63,6 +65,11 @@ export function ActivityChecklist({
 							>
 								{activity.title}
 							</span>
+							{activity.isExtra && (
+								<span className='shrink-0 text-muted-foreground text-xs'>
+									{t.calendar.detail.onlyToday}
+								</span>
+							)}
 						</label>
 						{activity.isExtra && canEdit && (
 							<button

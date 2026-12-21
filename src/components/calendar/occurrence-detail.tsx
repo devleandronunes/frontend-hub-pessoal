@@ -133,15 +133,18 @@ export function OccurrenceDetail({
 						</Button>
 					</div>
 				)
-			) : (
-				<ActivityChecklist
-					activities={item.activities ?? []}
-					canEdit={item.occurrenceId !== null}
-					onToggle={actions.toggleActivity}
-					onAdd={actions.createActivity}
-					onRemove={actions.deleteActivity}
-				/>
-			)}
+			) : null}
+
+			<ActivityChecklist
+				title={
+					item.kind === 'Task' ? t.calendar.detail.dayActivities : t.calendar.detail.activities
+				}
+				activities={item.activities}
+				canEdit={item.occurrenceId !== null}
+				onToggle={actions.toggleActivity}
+				onAdd={actions.createActivity}
+				onRemove={actions.deleteActivity}
+			/>
 
 			<StatusControl
 				label={t.calendar.detail.occurrenceStatus}

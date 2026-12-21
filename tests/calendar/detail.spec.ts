@@ -185,6 +185,28 @@ test('adiciona e remove atividade extra, e protege as do modelo', async ({ page 
 	await expect(page.getByText('1 of 3')).toBeVisible();
 });
 
+test('adiciona, marca e remove atividade do dia em item de tarefa, só naquele dia', async ({
+	page,
+}) => {
+	await openCalendar(page);
+	await selectItem(page, '2026-12-18', 'Estudar C#');
+
+	await expect(page.getByRole('heading', { name: 'Day activities' })).toBeVisible();
+	await page.getByRole('textbox', { name: 'Activity title' }).fill('Ligar para o banco');
+	await page.getByRole('button', { name: 'Add activity' }).click();
+
+	const checkbox = page.getByRole('checkbox', { name: /Ligar para o banco/ });
+	await expect(checkbox).toBeVisible();
+	await expect(page.getByText('Only today')).toBeVisible();
+	await checkbox.check();
+	await expect(page.getByText('1 of 1')).toBeVisible();
+	await expect(dayColumn(page, '2026-12-18').getByText('1 activity')).toBeVisible();
+	await expect(dayColumn(page, '2026-12-17').getByText('1 activity')).toBeHidden();
+
+	await page.getByRole('button', { name: 'Remove Ligar para o banco' }).click();
+	await expect(checkbox).toBeHidden();
+});
+
 test('o painel com o detalhe não tem violações graves de acessibilidade', async ({ page }) => {
 	await openCalendar(page);
 	await selectItem(page, '2026-12-18', 'Estudar C#');

@@ -280,6 +280,7 @@ export const EN_US = {
 			withoutNote: 'No note',
 			createAndUse: 'Create and use',
 			activities: 'Activities',
+			dayActivities: 'Day activities',
 			activitiesProgress: (done: number, total: number) => `${done} of ${total}`,
 			addActivity: 'Add activity',
 			newActivityTitle: 'Activity title',
@@ -314,7 +315,7 @@ export const EN_US = {
 			removeTemplate: (position: number) => `Remove activity ${position}`,
 			lockedForOneDay: "Days and content can't be changed for a single day.",
 			onlyThisDayBlocked:
-				'Days, content and activities change from this day on or in the whole routine.',
+				'Days, content and template activities change from this day on or in the whole routine. To add an activity to just this day, use the day panel.',
 			applyTo: 'Apply to',
 			scopeOnlyThisDay: 'Only this day',
 			scopeFromThisDay: 'From this day on',

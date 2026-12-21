@@ -233,13 +233,15 @@ export function resolveItem(
 ) {
 	const activities = occurrence
 		? occurrence.activities
-		: item.activities.map((template) => ({
-				id: template.id,
-				title: template.title,
-				isDone: false,
-				position: template.position,
-				isExtra: false,
-			}));
+		: item.kind !== 'Activities'
+			? []
+			: item.activities.map((template) => ({
+					id: template.id,
+					title: template.title,
+					isDone: false,
+					position: template.position,
+					isExtra: false,
+				}));
 
 	return {
 		itemId: item.id,
@@ -251,7 +253,7 @@ export function resolveItem(
 		status: occurrence?.status ?? 'Todo',
 		task: taskSummary(state, occurrence?.taskId ?? null),
 		suggestedTask: occurrence?.taskId ? null : suggestionFor(state, item, date),
-		activities: item.kind === 'Activities' ? activities : null,
+		activities,
 		isOneOff: false,
 		isOverridden: Boolean(
 			occurrence && (occurrence.name || occurrence.startTime || occurrence.endTime),
@@ -270,7 +272,7 @@ export function resolveOneOff(state: MockState, occurrence: MockOccurrence) {
 		status: occurrence.status,
 		task: taskSummary(state, occurrence.taskId),
 		suggestedTask: null,
-		activities: occurrence.kind === 'Activities' ? occurrence.activities : null,
+		activities: occurrence.activities,
 		isOneOff: true,
 		isOverridden: false,
 	};

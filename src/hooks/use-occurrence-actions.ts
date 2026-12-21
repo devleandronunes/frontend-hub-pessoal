@@ -101,7 +101,7 @@ export function useOccurrenceActions(date: string, item: ScheduleItem) {
 		const setDone = (isDone: boolean) =>
 			patchScheduleItem(date, matches, (current) => ({
 				...current,
-				activities: (current.activities ?? []).map((candidate) =>
+				activities: current.activities.map((candidate) =>
 					candidate.id === activity.id ? { ...candidate, isDone } : candidate,
 				),
 			}));
